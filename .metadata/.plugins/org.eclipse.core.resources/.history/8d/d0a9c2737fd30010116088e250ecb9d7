@@ -1,0 +1,159 @@
+package com.amazone.test;
+
+import org.testng.annotations.*;
+import org.openqa.selenium.*;
+import org.openqa.selenium.chrome.ChromeDriver;
+import io.github.bonigarcia.wdm.WebDriverManager;
+import java.time.Duration;
+import pages.HomePage;  // your POM class
+
+public class AmazonHomePageTests {
+
+    WebDriver driver;
+    HomePage home;
+
+    @BeforeClass
+    public void setup() {
+        WebDriverManager.chromedriver().setup();
+        driver = new ChromeDriver();
+        driver.manage().window().maximize();
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+        driver.get("https://www.amazon.in/");
+
+        home = new HomePage(driver);
+    }
+
+    @AfterClass
+    public void tearDown() {
+        driver.quit();
+    }
+
+    // --------------------------
+    // 20 REAL TEST CASES
+    // --------------------------
+
+    @Test
+    public void testLogoVisible() {
+        assert home.amazonLogo.isDisplayed();
+    }
+
+    @Test
+    public void testSearchBoxVisible() {
+        assert home.searchBox.isDisplayed();
+    }
+
+    @Test
+    public void testSearchFunctionality() {
+        home.searchBox.sendKeys("Laptop");
+        home.searchSubmit.click();
+        assert driver.getTitle().contains("Laptop");
+    }
+
+    @Test
+    public void testLanguageSwitcherVisible() {
+        assert home.languageSwitcher.isDisplayed();
+    }
+
+    @Test
+    public void testCartButtonVisible() {
+        assert home.cartButton.isDisplayed();
+    }
+
+    @Test
+    public void testOpenCartPage() {
+        home.cartButton.click();
+        assert driver.getCurrentUrl().contains("cart");
+        driver.navigate().back();
+    }
+
+    @Test
+    public void testSignInClick() {
+        home.signInButton.click();
+        assert driver.getTitle().contains("Sign");
+        driver.navigate().back();
+    }
+
+    @Test
+    public void testCategoryMenuVisible() {
+        assert home.categoryMenu.isDisplayed();
+    }
+
+    @Test
+    public void testOpenMobilesCategory() {
+        home.mobilesCategory.click();
+        assert driver.getTitle().toLowerCase().contains("mobile");
+        driver.navigate().back();
+    }
+
+    @Test
+    public void testCarouselNextButton() {
+        home.carouselNext.click();
+        assert home.carouselNext.isDisplayed();
+    }
+
+    @Test
+    public void testTodaysDealsSection() {
+        assert home.todaysDealsSection.isDisplayed();
+    }
+
+    @Test
+    public void testElectronicsCategory() {
+        home.electronicsCategory.click();
+        assert driver.getTitle().toLowerCase().contains("electronic");
+        driver.navigate().back();
+    }
+
+    @Test
+    public void testFashionCategory() {
+        home.fashionCategory.click();
+        assert driver.getTitle().toLowerCase().contains("fashion");
+        driver.navigate().back();
+    }
+
+    @Test
+    public void testCustomerServicePage() {
+        home.customerServiceLink.click();
+        assert driver.getTitle().toLowerCase().contains("help");
+        driver.navigate().back();
+    }
+
+    @Test
+    public void testBestSellersLink() {
+        home.bestSellerLink.click();
+        assert driver.getTitle().toLowerCase().contains("best");
+        driver.navigate().back();
+    }
+
+    @Test
+    public void testFooterScroll() {
+        ((JavascriptExecutor) driver).executeScript("window.scrollTo(0, document.body.scrollHeight)");
+        assert home.footerSection.isDisplayed();
+    }
+
+    @Test
+    public void testBackToTopButton() {
+        home.backToTop.click();
+        Long scrolledY = (Long)((JavascriptExecutor) driver).executeScript("return window.scrollY");
+        assert scrolledY == 0;
+    }
+
+    @Test
+    public void testNavHamburgerMenu() {
+        home.hamburgerMenu.click();
+        assert home.hamburgerMenuPanel.isDisplayed();
+    }
+
+    @Test
+    public void testTodayDealsButton() {
+        home.todayDealsButton.click();
+        assert driver.getTitle().toLowerCase().contains("deal");
+        driver.navigate().back();
+    }
+
+    @Test
+    public void testGiftCardsCategory() {
+        home.giftCardsCategory.click();
+        assert driver.getTitle().toLowerCase().contains("gift");
+        driver.navigate().back();
+    }
+}

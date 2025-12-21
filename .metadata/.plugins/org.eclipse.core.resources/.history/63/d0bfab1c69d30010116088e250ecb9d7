@@ -1,0 +1,266 @@
+package aiChatApplications;
+
+import java.awt.BorderLayout;
+
+import javax.swing.JFileChooser;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.SwingUtilities;
+
+import utilities.LocatorCollector;
+import utilities.AutomationHelper;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.awt.datatransfer.StringSelection;
+import java.awt.Toolkit;
+import java.io.File;
+import java.io.FileWriter;
+import java.util.Map;
+
+import ollamaservice.OllamaServiceApi;
+
+public class OllamaAiPOMBuilder extends JFrame {
+
+
+	private static final String MODEL_NAME = "llama3";
+
+    private final OllamaServiceApi ollamaApi = new OllamaServiceApi();
+    private JPanel chatBox;
+    private JScrollPane scrollPane;
+
+    public OllamaAiPOMBuilder() {
+        setTitle("Automation Buddy");
+        setSize(680, 600);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(new BorderLayout());
+
+        addHeader();
+        addChatWindow();
+        addInputBar();
+
+        setVisible(true);
+    }
+
+   
+    private void addHeader() {
+        JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        header.setBackground(new Color(45, 45, 45));
+        header.setBorder(new EmptyBorder(10, 10, 10, 10));
+
+        JPanel avatar = new JPanel();
+        avatar.setBackground(Color.GRAY);  // removed PINK
+        avatar.setPreferredSize(new Dimension(40, 40));
+        avatar.setBorder(BorderFactory.createLineBorder(Color.WHITE, 2));
+
+        JPanel userInfo = new JPanel();
+        userInfo.setLayout(new BoxLayout(userInfo, BoxLayout.Y_AXIS));
+        userInfo.setOpaque(false);
+
+        JLabel name = new JLabel("Automation Buddy");
+        name.setForeground(Color.WHITE);
+        name.setFont(new Font("Segoe UI", Font.BOLD, 16));
+
+        JLabel status = new JLabel("online");
+        status.setForeground(Color.GREEN);
+        status.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+
+        userInfo.add(name);
+        userInfo.add(status);
+
+        header.add(avatar);
+        header.add(Box.createHorizontalStrut(10));
+        header.add(userInfo);
+        add(header, BorderLayout.NORTH);
+    }
+
+    private void addChatWindow() {
+        chatBox = new JPanel();
+        chatBox.setLayout(new BoxLayout(chatBox, BoxLayout.Y_AXIS));
+
+        scrollPane = new JScrollPane(chatBox);
+        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+
+        add(scrollPane, BorderLayout.CENTER);
+    }
+
+    private void addInputBar() {
+
+        JPanel inputPanel = new JPanel(new BorderLayout());
+        inputPanel.setBorder(new EmptyBorder(10, 10, 10, 10));
+
+        JTextField inputField = new JTextField();
+        inputField.setPreferredSize(new Dimension(0, 35));
+        inputField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+
+        JButton sendBtn = new JButton("Send");
+        sendBtn.setPreferredSize(new Dimension(80, 35));
+        sendBtn.setBackground(Color.BLACK);
+        sendBtn.setForeground(Color.WHITE);
+        sendBtn.setFont(new Font("Segoe UI", Font.BOLD, 14));
+
+        inputPanel.add(inputField, BorderLayout.CENTER);
+        inputPanel.add(sendBtn, BorderLayout.EAST);
+
+        add(inputPanel, BorderLayout.SOUTH);
+
+        inputField.addActionListener(e -> sendMessage(inputField));
+        sendBtn.addActionListener(e -> sendMessage(inputField));
+    }
+
+   
+    private void sendMessage(JTextField inputField) {
+        String question = inputField.getText().trim();
+        if (question.isEmpty()) return;
+
+        addUserMessage(question);
+        inputField.setText("");
+
+        new Thread(() -> {
+            try {
+
+                String response;
+
+                if (question.startsWith("http")) {
+                    Map<String, String> locators = LocatorCollector.collectLocators(question);
+                    response = AutomationHelper.generateMethods(locators);
+                } else {
+                    response = ollamaApi.sendPrompt(MODEL_NAME, question);
+                }
+
+                final String finalRes = response;
+                SwingUtilities.invokeLater(() -> addBotMessage(finalRes));
+
+            } catch (Exception ex) {
+                SwingUtilities.invokeLater(() -> addBotMessage("Error: " + ex.getMessage()));
+            }
+        }).start();
+    }
+
+   
+    private void addUserMessage(String msg) {
+        JPanel bubble = wrapBubble(msg, true);
+        chatBox.add(bubble);
+        chatBox.revalidate();
+        scrollToBottom();
+    }
+
+    private void addBotMessage(String msg) {
+
+        if (msg.contains("public class") || msg.contains("@FindBy")) {
+            addCodeBlock(msg);
+            return;
+        }
+
+        JPanel bubble = wrapBubble(msg, false);
+        chatBox.add(bubble);
+        chatBox.revalidate();
+        scrollToBottom();
+    }
+
+   
+    private JPanel wrapBubble(String msg, boolean isUser) {
+
+        JTextArea text = new JTextArea(msg);
+        text.setEditable(false);
+        text.setLineWrap(true);
+        text.setWrapStyleWord(true);
+        text.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+
+        
+        text.setBackground(isUser ? new Color(70, 70, 70) : new Color(230, 230, 230));
+        text.setForeground(isUser ? Color.WHITE : Color.BLACK);
+
+        text.setBorder(new EmptyBorder(10, 10, 10, 10));
+
+        JPanel box = new JPanel(new BorderLayout());
+        box.add(text, BorderLayout.CENTER);
+        box.setOpaque(false);
+        box.setBorder(new EmptyBorder(5, 10, 5, 10));
+
+        JPanel align = new JPanel(new BorderLayout());
+        align.setOpaque(false);
+
+        if (isUser)
+            align.add(box, BorderLayout.EAST);
+        else
+            align.add(box, BorderLayout.WEST);
+
+        return align;
+    }
+
+    
+    private void addCodeBlock(String code) {
+
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(new EmptyBorder(10, 10, 10, 10));
+
+        JTextArea area = new JTextArea(code);
+        area.setEditable(false);
+        area.setFont(new Font("Consolas", Font.PLAIN, 13));
+        JScrollPane sp = new JScrollPane(area);
+
+        JPanel topBar = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        
+        JButton copyBtn = new JButton("Copy");
+        JButton downloadBtn = new JButton("Download .java");
+
+        copyBtn.addActionListener(e -> {
+            Toolkit.getDefaultToolkit().getSystemClipboard().setContents(
+                    new StringSelection(code), null);
+        });
+
+        downloadBtn.addActionListener(e -> saveFile(code));
+
+        topBar.add(copyBtn);
+        topBar.add(downloadBtn);
+
+        panel.add(topBar, BorderLayout.NORTH);
+        panel.add(sp, BorderLayout.CENTER);
+
+        chatBox.add(panel);
+        chatBox.revalidate();
+
+        scrollToBottom();
+    }
+    
+    private static final long serialVersionUID = 8994462401874864365L;
+
+    private void saveFile(String code) {
+        try {
+            JFileChooser chooser = new JFileChooser();
+            chooser.setDialogTitle("Save Java File");
+
+            if (chooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+
+                File file = chooser.getSelectedFile();
+
+                if (!file.getName().endsWith(".java"))
+                    file = new File(file.getAbsolutePath() + ".java");
+
+                FileWriter writer = new FileWriter(file);
+                writer.write(code);
+                writer.close();
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    private void scrollToBottom() {
+        SwingUtilities.invokeLater(() ->
+                scrollPane.getVerticalScrollBar()
+                        .setValue(scrollPane.getVerticalScrollBar().getMaximum())
+        );
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(OllamaAiPOMBuilder::new);
+    }
+    
+}
+
+
+
+

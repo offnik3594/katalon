@@ -1,0 +1,60 @@
+package pages;
+
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.FindBy;
+import org.openqa.selenium.support.PageFactory;
+import org.openqa.selenium.support.ui.Select;
+
+public class HomePage {
+
+    WebDriver driver;
+
+    public HomePage(WebDriver driver) {
+        this.driver = driver;
+        PageFactory.initElements(driver, this);
+    }
+
+    @FindBy(name="amzn")
+    public WebElement amzn;
+
+    public void typeIntoAmzn(String text) {
+        amzn.sendKeys(text);
+    }
+
+    @FindBy(name="amzn-r")
+    public WebElement amznR;
+
+    public void typeIntoAmznR(String text) {
+        amznR.sendKeys(text);
+    }
+
+    @FindBy(name="field-keywords")
+    public WebElement fieldKeywords;
+
+    public void typeIntoFieldKeywords(String text) {
+        fieldKeywords.sendKeys(text);
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[3]/div/div/form/div/div/span/span/button")
+    public WebElement continueShopping;
+
+    public void clickContinueShopping() {
+        continueShopping.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/a")
+    public WebElement conditionsOfUseSale;
+
+    public void clickConditionsOfUseSale() {
+        conditionsOfUseSale.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/a[2]")
+    public WebElement privacyNotice;
+
+    public void clickPrivacyNotice() {
+        privacyNotice.click();
+    }
+
+}

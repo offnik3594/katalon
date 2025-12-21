@@ -1,0 +1,547 @@
+//package utilities;
+//
+//import io.github.bonigarcia.wdm.WebDriverManager;
+//import org.openqa.selenium.By;
+//import org.openqa.selenium.WebDriver;
+//import org.openqa.selenium.WebElement;
+//import org.openqa.selenium.chrome.ChromeDriver;
+//import org.openqa.selenium.support.ui.Select;
+//
+//import java.io.File;
+//import java.io.FileWriter;
+//import java.io.IOException;
+//import java.util.HashSet;
+//import java.util.List;
+//import java.util.Set;
+//
+//public class SeleniumPOMBuilder {
+//
+//    /**
+//     * Generate a POM class for the given URL, class name, package, and save folder.
+//     *
+//     * @param url         URL of the web page
+//     * @param className   Name of the POM class to generate
+//     * @param packageName Package name of the POM class
+//     * @param saveFolder  Absolute path to save the generated POM
+//     */
+//    public static void generatePOM(String url, String className, String packageName, String saveFolder)
+//            throws InterruptedException, IOException {
+//
+//        // Setup Selenium Chrome
+//        WebDriverManager.chromedriver().setup();
+//        WebDriver driver = new ChromeDriver();
+//        driver.get(url);
+//
+//        // Wait for JS rendering (replace with explicit waits if needed)
+//        Thread.sleep(3000);
+//
+//        // Find all interactive elements
+//        List<WebElement> elements = driver.findElements(By.cssSelector("input, button, select, textarea, a"));
+//
+//        StringBuilder pom = new StringBuilder();
+//        pom.append("package ").append(packageName).append(";\n\n");
+//        pom.append("import org.openqa.selenium.WebDriver;\n");
+//        pom.append("import org.openqa.selenium.WebElement;\n");
+//        pom.append("import org.openqa.selenium.support.FindBy;\n");
+//        pom.append("import org.openqa.selenium.support.PageFactory;\n");
+//        pom.append("import org.openqa.selenium.support.ui.Select;\n\n");
+//
+//        pom.append("public class ").append(className).append(" {\n\n");
+//        pom.append("    WebDriver driver;\n\n");
+//        pom.append("    public ").append(className).append("(WebDriver driver) {\n");
+//        pom.append("        this.driver = driver;\n");
+//        pom.append("        PageFactory.initElements(driver, this);\n");
+//        pom.append("    }\n\n");
+//
+//        // Track duplicate locators
+//        Set<String> addedLocators = new HashSet<>();
+//        int counter = 1;
+//
+//        for (WebElement el : elements) {
+//            try {
+//                if (!el.isDisplayed()) continue; // skip hidden elements
+//
+//                String locator;
+//                String id = getAttrSafe(el, "id");
+//                String nameAttr = getAttrSafe(el, "name");
+//
+//                if (!id.isEmpty()) locator = "@FindBy(id=\"" + id + "\")";
+//                else if (!nameAttr.isEmpty()) locator = "@FindBy(name=\"" + nameAttr + "\")";
+//                else locator = "@FindBy(xpath=\"" + getElementXPath(driver, el) + "\")";
+//
+//                // Skip duplicates
+//                if (addedLocators.contains(locator)) continue;
+//                addedLocators.add(locator);
+//
+//                String varName = getElementName(el, counter++);
+//
+//                pom.append("    ").append(locator).append("\n");
+//                pom.append("    public WebElement ").append(varName).append(";\n\n");
+//
+//                // Generate methods
+//                String tag = el.getTagName();
+//                if (tag.equalsIgnoreCase("input") || tag.equalsIgnoreCase("textarea")) {
+//                    pom.append("    public void typeInto").append(capitalize(varName))
+//                            .append("(String text) {\n")
+//                            .append("        ").append(varName).append(".sendKeys(text);\n")
+//                            .append("    }\n\n");
+//                } else if (tag.equalsIgnoreCase("button") || tag.equalsIgnoreCase("a")) {
+//                    pom.append("    public void click").append(capitalize(varName))
+//                            .append("() {\n")
+//                            .append("        ").append(varName).append(".click();\n")
+//                            .append("    }\n\n");
+//                } else if (tag.equalsIgnoreCase("select")) {
+//                    pom.append("    public void selectFrom").append(capitalize(varName))
+//                            .append("(String value) {\n")
+//                            .append("        new Select(").append(varName).append(").selectByVisibleText(value);\n")
+//                            .append("    }\n\n");
+//                }
+//
+//            } catch (Exception ignored) {
+//                // skip elements that throw errors
+//            }
+//        }
+//
+//        pom.append("}\n");
+//
+//        // Save file to the specified folder
+//        File folder = new File(saveFolder);
+//        if (!folder.exists()) folder.mkdirs();
+//        File file = new File(folder, className + ".java");
+//        FileWriter writer = new FileWriter(file);
+//        writer.write(pom.toString());
+//        writer.close();
+//
+//        driver.quit();
+//        System.out.println("POM class " + className + ".java generated successfully in " + saveFolder);
+//    }
+//
+//    // ---------------- Helper Methods ----------------
+//
+//    private static String getElementName(WebElement el, int counter) {
+//        String name = "";
+//        String id = getAttrSafe(el, "id");
+//        String nameAttr = getAttrSafe(el, "name");
+//        String placeholder = getAttrSafe(el, "placeholder");
+//        String aria = getAttrSafe(el, "aria-label");
+//        String text = (el.getText() != null) ? el.getText() : "";
+//
+//        if (!id.isEmpty()) name = id;
+//        else if (!nameAttr.isEmpty()) name = nameAttr;
+//        else if (!placeholder.isEmpty()) name = placeholder;
+//        else if (!aria.isEmpty()) name = aria;
+//        else if (!text.isEmpty()) name = text;
+//        else name = "element" + counter;
+//
+//        // Clean and convert to camelCase
+//        name = name.replaceAll("[^a-zA-Z0-9]", " ");
+//        String[] parts = name.split(" ");
+//        StringBuilder sb = new StringBuilder();
+//        for (int i = 0; i < parts.length; i++) {
+//            String part = parts[i];
+//            if (part.isEmpty()) continue;
+//            if (i == 0) sb.append(part.substring(0, 1).toLowerCase()).append(part.substring(1));
+//            else sb.append(capitalize(part));
+//        }
+//        return sb.toString();
+//    }
+//
+//    private static String getAttrSafe(WebElement el, String attr) {
+//        String val = el.getAttribute(attr);
+//        return (val != null) ? val : "";
+//    }
+//
+//    private static String capitalize(String str) {
+//        return str.substring(0, 1).toUpperCase() + str.substring(1);
+//    }
+//
+//    private static String getElementXPath(WebDriver driver, WebElement element) {
+//        return (String) ((org.openqa.selenium.JavascriptExecutor) driver)
+//                .executeScript(
+//                        "function absoluteXPath(element) {" +
+//                                "var comp, comps = [];" +
+//                                "var parent = null;" +
+//                                "var xpath = '';" +
+//                                "var getPos = function(element) { var position = 1, curNode;" +
+//                                "if (element.nodeType == Node.ATTRIBUTE_NODE) return null;" +
+//                                "for (curNode = element.previousSibling; curNode; curNode = curNode.previousSibling) {" +
+//                                "if (curNode.nodeName == element.nodeName) ++position;} return position;};" +
+//                                "if (element instanceof Document) return '/';" +
+//                                "for (; element && !(element instanceof Document); element = element.nodeType ==Node.ATTRIBUTE_NODE ? element.ownerElement : element.parentNode) {" +
+//                                "comp = comps[comps.length] = {};" +
+//                                "switch (element.nodeType) { case Node.TEXT_NODE: comp.name = 'text()'; break;" +
+//                                "case Node.ATTRIBUTE_NODE: comp.name = '@' + element.nodeName; break;" +
+//                                "case Node.ELEMENT_NODE: comp.name = element.nodeName; break;} comp.position = getPos(element);}" +
+//                                "for (var i = comps.length - 1; i >= 0; i--) { comp = comps[i]; xpath += '/' + comp.name.toLowerCase();" +
+//                                "if (comp.position !== null && comp.position > 1) xpath += '[' + comp.position + ']';}" +
+//                                "return xpath;} return absoluteXPath(arguments[0]);", element);
+//    }
+//
+//    // Optional main for testing
+//    public static void main(String[] args) throws Exception {
+//        String url = "https://www.amazon.in/";
+//        String className = "HomePage";
+//        String packageName = "com.amazone.pages";
+//        String folderPath = "C:/Users/admin/OneDrive/Desktop/Project_WorkSpace/Amazon/src/test/java/com/amazone/pages";
+//
+//        generatePOM(url, className, packageName, folderPath);
+//    }
+//}
+//
+
+
+
+
+
+
+
+//package utilities;
+//
+//import io.github.bonigarcia.wdm.WebDriverManager;
+//import org.openqa.selenium.By;
+//import org.openqa.selenium.WebDriver;
+//import org.openqa.selenium.WebElement;
+//import org.openqa.selenium.chrome.ChromeDriver;
+//import org.openqa.selenium.support.ui.Select;
+//
+//import java.io.File;
+//import java.io.FileWriter;
+//import java.io.IOException;
+//import java.util.List;
+//
+//public class SeleniumPOMBuilder {
+//
+//    public static void generatePOM(String url, String className) throws InterruptedException, IOException {
+//        // Setup Selenium Chrome
+//        WebDriverManager.chromedriver().setup();
+//        WebDriver driver = new ChromeDriver();
+//        driver.get(url);
+//
+//        // Wait for JS rendering (replace with explicit waits if needed)
+//        Thread.sleep(3000);
+//
+//        // Find all interactive elements
+//        List<WebElement> elements = driver.findElements(By.cssSelector("input, button, select, textarea, a"));
+//
+//        StringBuilder pom = new StringBuilder();
+//        pom.append("package pages;\n\n");
+//        pom.append("import org.openqa.selenium.WebDriver;\n");
+//        pom.append("import org.openqa.selenium.WebElement;\n");
+//        pom.append("import org.openqa.selenium.support.FindBy;\n");
+//        pom.append("import org.openqa.selenium.support.PageFactory;\n");
+//        pom.append("import org.openqa.selenium.support.ui.Select;\n\n");
+//
+//        pom.append("public class ").append(className).append(" {\n\n");
+//        pom.append("    WebDriver driver;\n\n");
+//        pom.append("    public ").append(className).append("(WebDriver driver) {\n");
+//        pom.append("        this.driver = driver;\n");
+//        pom.append("        PageFactory.initElements(driver, this);\n");
+//        pom.append("    }\n\n");
+//
+//        int counter = 1;
+//        for (WebElement el : elements) {
+//            String varName = getElementName(el, counter++);
+//
+//            String locator;
+//            String id = getAttrSafe(el, "id");
+//            String nameAttr = getAttrSafe(el, "name");
+//
+//            if (!id.isEmpty()) {
+//                locator = "@FindBy(id=\"" + id + "\")";
+//            } else if (!nameAttr.isEmpty()) {
+//                locator = "@FindBy(name=\"" + nameAttr + "\")";
+//            } else {
+//                locator = "@FindBy(xpath=\"" + getElementXPath(driver, el) + "\")";
+//            }
+//
+//            // Add WebElement
+//            pom.append("    ").append(locator).append("\n");
+//            pom.append("    public WebElement ").append(varName).append(";\n\n");
+//
+//            // Generate basic methods
+//            String tag = el.getTagName();
+//            if (tag.equalsIgnoreCase("input") || tag.equalsIgnoreCase("textarea")) {
+//                pom.append("    public void typeInto").append(capitalize(varName))
+//                        .append("(String text) {\n")
+//                        .append("        ").append(varName).append(".sendKeys(text);\n")
+//                        .append("    }\n\n");
+//            } else if (tag.equalsIgnoreCase("button") || tag.equalsIgnoreCase("a")) {
+//                pom.append("    public void click").append(capitalize(varName))
+//                        .append("() {\n")
+//                        .append("        ").append(varName).append(".click();\n")
+//                        .append("    }\n\n");
+//            } else if (tag.equalsIgnoreCase("select")) {
+//                pom.append("    public void selectFrom").append(capitalize(varName))
+//                        .append("(String value) {\n")
+//                        .append("        new Select(").append(varName).append(").selectByVisibleText(value);\n")
+//                        .append("    }\n\n");
+//            }
+//        }
+//
+//        pom.append("}\n");
+//
+//        // Save file to target project folder
+//        String folderPath = "C:/Users/admin/OneDrive/Desktop/Project_WorkSpace/Amazon/src/test/java/com/amazone/pages";
+//        File folder = new File(folderPath);
+//        if (!folder.exists()) {
+//            folder.mkdirs(); // create folder if not exists
+//        }
+//
+//        File file = new File(folder, className + ".java");
+//        FileWriter writer = new FileWriter(file);
+//        writer.write(pom.toString());
+//        writer.close();
+//
+//        driver.quit(); // close browser
+//        System.out.println("POM class " + className + ".java generated successfully in " + folderPath);
+//    }
+//
+//    // Generate meaningful WebElement names safely
+//    private static String getElementName(WebElement el, int counter) {
+//        String name = "";
+//
+//        String id = getAttrSafe(el, "id");
+//        String nameAttr = getAttrSafe(el, "name");
+//        String placeholder = getAttrSafe(el, "placeholder");
+//        String aria = getAttrSafe(el, "aria-label");
+//        String text = (el.getText() != null) ? el.getText() : "";
+//
+//        if (!id.isEmpty()) {
+//            name = id;
+//        } else if (!nameAttr.isEmpty()) {
+//            name = nameAttr;
+//        } else if (!placeholder.isEmpty()) {
+//            name = placeholder;
+//        } else if (!aria.isEmpty()) {
+//            name = aria;
+//        } else if (!text.isEmpty()) {
+//            name = text;
+//        } else {
+//            name = "element" + counter;
+//        }
+//
+//        // Clean name: remove special chars & spaces, camelCase
+//        name = name.replaceAll("[^a-zA-Z0-9]", " ");
+//        String[] parts = name.split(" ");
+//        StringBuilder sb = new StringBuilder();
+//        for (int i = 0; i < parts.length; i++) {
+//            String part = parts[i];
+//            if (part.isEmpty()) continue;
+//            if (i == 0) sb.append(part.substring(0, 1).toLowerCase()).append(part.substring(1));
+//            else sb.append(capitalize(part));
+//        }
+//        return sb.toString();
+//    }
+//
+//    // Safe attribute getter
+//    private static String getAttrSafe(WebElement el, String attr) {
+//        String val = el.getAttribute(attr);
+//        return (val != null) ? val : "";
+//    }
+//
+//    // Capitalize first letter
+//    private static String capitalize(String str) {
+//        return str.substring(0, 1).toUpperCase() + str.substring(1);
+//    }
+//
+//    // Helper: get XPath of element
+//    private static String getElementXPath(WebDriver driver, WebElement element) {
+//        return (String) ((org.openqa.selenium.JavascriptExecutor) driver)
+//                .executeScript(
+//                        "function absoluteXPath(element) {" +
+//                                "var comp, comps = [];" +
+//                                "var parent = null;" +
+//                                "var xpath = '';" +
+//                                "var getPos = function(element) {" +
+//                                "var position = 1, curNode;" +
+//                                "if (element.nodeType == Node.ATTRIBUTE_NODE) { return null; }" +
+//                                "for (curNode = element.previousSibling; curNode; curNode = curNode.previousSibling) {" +
+//                                "if (curNode.nodeName == element.nodeName) { ++position; } } return position; };" +
+//
+//                                "if (element instanceof Document) { return '/'; }" +
+//
+//                                "for (; element && !(element instanceof Document); element = element.nodeType ==Node.ATTRIBUTE_NODE ? element.ownerElement : element.parentNode) {" +
+//                                "comp = comps[comps.length] = {};" +
+//                                "switch (element.nodeType) { case Node.TEXT_NODE: comp.name = 'text()'; break;" +
+//                                "case Node.ATTRIBUTE_NODE: comp.name = '@' + element.nodeName; break;" +
+//                                "case Node.ELEMENT_NODE: comp.name = element.nodeName; break; }" +
+//                                "comp.position = getPos(element); }" +
+//
+//                                "for (var i = comps.length - 1; i >= 0; i--) {" +
+//                                "comp = comps[i]; xpath += '/' + comp.name.toLowerCase();" +
+//                                "if (comp.position !== null && comp.position > 1) { xpath += '[' + comp.position + ']'; } }" +
+//
+//                                "return xpath; } return absoluteXPath(arguments[0]);", element);
+//    }
+//
+//    public static void main(String[] args) throws Exception {
+//        generatePOM("https://www.amazon.in/", "HomePage");
+//    }
+//}
+//
+//
+//
+//
+////package utilities;
+////
+////import io.github.bonigarcia.wdm.WebDriverManager;
+////import org.openqa.selenium.By;
+////import org.openqa.selenium.WebDriver;
+////import org.openqa.selenium.WebElement;
+////import org.openqa.selenium.chrome.ChromeDriver;
+////
+////import java.io.File;
+////import java.io.FileWriter;
+////import java.io.IOException;
+////import java.util.List;
+////
+////public class SeleniumPOMBuilder {
+////
+////    public static void generatePOM(String url, String className) throws InterruptedException, IOException {
+////        // Setup Selenium Chrome
+////        WebDriverManager.chromedriver().setup();
+////        WebDriver driver = new ChromeDriver();
+////        driver.get(url);
+////
+////        // Wait for JS rendering (simple sleep for demo)
+////        Thread.sleep(3000);
+////
+////        // Find all interactive elements
+////        List<WebElement> elements = driver.findElements(By.cssSelector("input, button, select, textarea, a"));
+////
+////        StringBuilder pom = new StringBuilder();
+////        pom.append("package pages;\n\n");
+////        pom.append("import org.openqa.selenium.WebDriver;\n");
+////        pom.append("import org.openqa.selenium.WebElement;\n");
+////        pom.append("import org.openqa.selenium.support.FindBy;\n");
+////        pom.append("import org.openqa.selenium.support.PageFactory;\n");
+////        pom.append("import org.openqa.selenium.support.ui.Select;\n\n");
+////
+////        pom.append("public class ").append(className).append(" {\n\n");
+////        pom.append("    WebDriver driver;\n\n");
+////        pom.append("    public ").append(className).append("(WebDriver driver) {\n");
+////        pom.append("        this.driver = driver;\n");
+////        pom.append("        PageFactory.initElements(driver, this);\n");
+////        pom.append("    }\n\n");
+////
+////        int counter = 1;
+////        for (WebElement el : elements) {
+////            String varName = "element" + counter++;
+////            String locator = "";
+////
+////            if (!el.getAttribute("id").isEmpty()) {
+////                locator = "@FindBy(id=\"" + el.getAttribute("id") + "\")";
+////            } else if (!el.getAttribute("name").isEmpty()) {
+////                locator = "@FindBy(name=\"" + el.getAttribute("name") + "\")";
+////            } else {
+////                locator = "@FindBy(xpath=\"" + getElementXPath(driver, el) + "\")";
+////            }
+////
+////            // Add WebElement
+////            pom.append("    ").append(locator).append("\n");
+////            pom.append("    public WebElement ").append(varName).append(";\n\n");
+////
+////            // Generate basic methods
+////            String tag = el.getTagName();
+////            if (tag.equalsIgnoreCase("input") || tag.equalsIgnoreCase("textarea")) {
+////                pom.append("    public void typeInto").append(capitalize(varName))
+////                        .append("(String text) {\n")
+////                        .append("        ").append(varName).append(".sendKeys(text);\n")
+////                        .append("    }\n\n");
+////            } else if (tag.equalsIgnoreCase("button") || tag.equalsIgnoreCase("a")) {
+////                pom.append("    public void click").append(capitalize(varName))
+////                        .append("() {\n")
+////                        .append("        ").append(varName).append(".click();\n")
+////                        .append("    }\n\n");
+////            } else if (tag.equalsIgnoreCase("select")) {
+////                pom.append("    public void selectFrom").append(capitalize(varName))
+////                        .append("(String value) {\n")
+////                        .append("        new Select(").append(varName).append(").selectByVisibleText(value);\n")
+////                        .append("    }\n\n");
+////            }
+////        }
+////
+////        pom.append("}\n");
+////
+////        // Save file
+////     // Folder path where the POM class will be saved
+////        String folderPath = "C:/Users/admin/OneDrive/Desktop/Project_WorkSpace/Amazon/src/test/java/com/amazone/pages"; // adjust if needed
+////        File folder = new File(folderPath);
+////        if (!folder.exists()) {
+////            folder.mkdirs(); // create folder if it doesn't exist
+////        }
+////
+////        // Save the POM class into the folder
+////        File file = new File(folder, className + ".java");
+////        FileWriter writer = new FileWriter(file);
+////        writer.write(pom.toString());
+////        writer.close();
+////
+////        driver.quit(); // close browser
+////        System.out.println("POM class " + className + ".java generated successfully in " + folderPath);
+////
+////        System.out.println("POM class " + className + ".java generated successfully!");
+////    }
+////
+////    private static String capitalize(String str) {
+////        return str.substring(0, 1).toUpperCase() + str.substring(1);
+////    }
+////
+////    // Helper method to get XPath
+////    private static String getElementXPath(WebDriver driver, WebElement element) {
+////        return (String) ((org.openqa.selenium.JavascriptExecutor) driver)
+////                .executeScript(
+////                        "function absoluteXPath(element) {" +
+////                                "var comp, comps = [];" +
+////                                "var parent = null;" +
+////                                "var xpath = '';" +
+////                                "var getPos = function(element) {" +
+////                                "var position = 1, curNode;" +
+////                                "if (element.nodeType == Node.ATTRIBUTE_NODE) {" +
+////                                "return null;" +
+////                                "}" +
+////                                "for (curNode = element.previousSibling; curNode; curNode = curNode.previousSibling) {" +
+////                                "if (curNode.nodeName == element.nodeName) {" +
+////                                "++position;" +
+////                                "}" +
+////                                "}" +
+////                                "return position;" +
+////                                "};" +
+////
+////                                "if (element instanceof Document) {" +
+////                                "return '/';" +
+////                                "}" +
+////
+////                                "for (; element && !(element instanceof Document); element = element.nodeType ==Node.ATTRIBUTE_NODE ? element.ownerElement : element.parentNode) {" +
+////                                "comp = comps[comps.length] = {};" +
+////                                "switch (element.nodeType) {" +
+////                                "case Node.TEXT_NODE:" +
+////                                "comp.name = 'text()';" +
+////                                "break;" +
+////                                "case Node.ATTRIBUTE_NODE:" +
+////                                "comp.name = '@' + element.nodeName;" +
+////                                "break;" +
+////                                "case Node.ELEMENT_NODE:" +
+////                                "comp.name = element.nodeName;" +
+////                                "break;" +
+////                                "}" +
+////                                "comp.position = getPos(element);" +
+////                                "}" +
+////
+////                                "for (var i = comps.length - 1; i >= 0; i--) {" +
+////                                "comp = comps[i];" +
+////                                "xpath += '/' + comp.name.toLowerCase();" +
+////                                "if (comp.position !== null && comp.position > 1) {" +
+////                                "xpath += '[' + comp.position + ']';" +
+////                                "}" +
+////                                "}" +
+////
+////                                "return xpath;" +
+////                                "} return absoluteXPath(arguments[0]);", element);
+////    }
+////
+////    public static void main(String[] args) throws Exception {
+////        generatePOM("https://www.amazon.in/", "HomePAge");
+////    }
+////}
+////

@@ -1,0 +1,846 @@
+// Full integrated Java file with clean modifications
+// NOTE: Since earlier context was truncated, this file is reconstructed
+// with proper project-root detection, package selection, class saving,
+// and popup dialogs for class name & save location.
+
+package aiChatApplications;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.awt.datatransfer.StringSelection;
+import java.awt.event.ActionEvent;
+import java.io.File;
+import java.io.FileWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+public class OllamaAiPOMBuilder extends JFrame {
+
+    private JTextArea promptInput;
+    private JTextArea codeOutput;
+    private JButton generateBtn;
+    private JButton clearBtn;
+    private JButton copyBtn;
+    private JButton saveBtn;
+    private File projectRootDir;
+    private List<String> detectedPackages = new ArrayList<>();
+
+    public OllamaAiPOMBuilder() {
+        setTitle("AI POM Builder - Clean Integrated Version");
+        setSize(900, 600);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(new BorderLayout());
+
+        JPanel main = new JPanel(new BorderLayout());
+        main.setBorder(new EmptyBorder(10, 10, 10, 10));
+
+        promptInput = new JTextArea(5, 50);
+        codeOutput = new JTextArea(20, 50);
+        codeOutput.setFont(new Font("Consolas", Font.PLAIN, 14));
+
+        JScrollPane inputScroll = new JScrollPane(promptInput);
+        JScrollPane outputScroll = new JScrollPane(codeOutput);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        generateBtn = new JButton("Generate Class");
+        clearBtn = new JButton("Clear");
+        copyBtn = new JButton("Copy");
+        saveBtn = new JButton("Save Class File");
+
+        buttonPanel.add(generateBtn);
+        buttonPanel.add(saveBtn);
+        buttonPanel.add(copyBtn);
+        buttonPanel.add(clearBtn);
+
+        main.add(new JLabel("Enter Prompt for Code Generation:"), BorderLayout.NORTH);
+        main.add(inputScroll, BorderLayout.CENTER);
+
+        add(main, BorderLayout.NORTH);
+        add(outputScroll, BorderLayout.CENTER);
+        add(buttonPanel, BorderLayout.SOUTH);
+
+        detectProjectRoot();
+        scanPackages();
+        registerEvents();
+    }
+
+    private void detectProjectRoot() {
+        JFileChooser fc = new JFileChooser();
+        fc.setDialogTitle("Select Your Project Root Directory");
+        fc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+        int result = fc.showOpenDialog(this);
+        if (result == JFileChooser.APPROVE_OPTION) {
+            projectRootDir = fc.getSelectedFile();
+        }
+    }
+
+    private void scanPackages() {
+        if (projectRootDir == null) return;
+
+        Path srcPath = projectRootDir.toPath().resolve("src").resolve("main").resolve("java");
+        if (!Files.exists(srcPath)) return;
+
+        try {
+            Files.walk(srcPath)
+                    .filter(Files::isDirectory)
+                    .forEach(p -> {
+                        String relative = srcPath.relativize(p).toString();
+                        if (!relative.isEmpty()) {
+                            detectedPackages.add(relative.replace(File.separator, "."));
+                        }
+                    });
+        } catch (Exception ignored) {}
+    }
+
+    private String askClassName() {
+        return JOptionPane.showInputDialog(this, "Enter Class Name:");
+    }
+
+    private String askPackageSelection() {
+        if (detectedPackages.isEmpty()) {
+            return JOptionPane.showInputDialog(this, "Enter Package Name:");
+        }
+
+        Object selected = JOptionPane.showInputDialog(
+                this,
+                "Select Package:",
+                "Package Selection",
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                detectedPackages.toArray(),
+                detectedPackages.get(0)
+        );
+
+        return selected != null ? selected.toString() : null;
+    }
+
+    private File askSaveLocation(String className) {
+        JFileChooser fc = new JFileChooser(projectRootDir);
+        fc.setSelectedFile(new File(className + ".java"));
+        int result = fc.showSaveDialog(this);
+        if (result == JFileChooser.APPROVE_OPTION) {
+            return fc.getSelectedFile();
+        }
+        return null;
+    }
+
+    private void registerEvents() {
+        clearBtn.addActionListener(e -> {
+            promptInput.setText("");
+            codeOutput.setText("");
+        });
+
+        copyBtn.addActionListener(e -> {
+            StringSelection sel = new StringSelection(codeOutput.getText());
+            Toolkit.getDefaultToolkit().getSystemClipboard().setContents(sel, null);
+        });
+
+        generateBtn.addActionListener(this::generateClassCode);
+
+        saveBtn.addActionListener(e -> saveGeneratedClass());
+    }
+
+    private void generateClassCode(ActionEvent e) {
+        String prompt = promptInput.getText();
+        if (prompt.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Enter prompt first.");
+            return;
+        }
+
+        String className = askClassName();
+        if (className == null || className.trim().isEmpty()) return;
+
+        String packageName = askPackageSelection();
+
+        String generatedCode = "package " + packageName + ";\n\n" +
+                "public class " + className + " {\n" +
+                "    // generated stub class from prompt\n" +
+                "}\n";
+
+        codeOutput.setText(generatedCode);
+    }
+
+    private void saveGeneratedClass() {
+        try {
+            String fullCode = codeOutput.getText();
+            if (fullCode.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Nothing to save!");
+                return;
+            }
+
+            String className = extractClassName(fullCode);
+            File saveFile = askSaveLocation(className);
+            if (saveFile == null) return;
+
+            FileWriter fw = new FileWriter(saveFile);
+            fw.write(fullCode);
+            fw.close();
+            JOptionPane.showMessageDialog(this, "Class saved!");
+
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+        }
+    }
+
+    private String extractClassName(String code) {
+        int idx = code.indexOf("class ");
+        if (idx == -1) return "GeneratedClass";
+        String sub = code.substring(idx + 6).trim();
+        return sub.split(" ")[0];
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new OllamaAiPOMBuilder().setVisible(true));
+    }
+}
+
+
+
+
+
+
+
+//package aiChatApplications;
+//
+//import java.awt.BorderLayout;
+//
+//import javax.swing.JFileChooser;
+//import javax.swing.JPanel;
+//import javax.swing.JScrollPane;
+//import javax.swing.SwingUtilities;
+//
+//import utilities.LocatorCollector;
+//import utilities.AutomationHelper;
+//
+//import javax.swing.*;
+//import javax.swing.border.EmptyBorder;
+//import java.awt.*;
+//import java.awt.datatransfer.StringSelection;
+//import java.awt.Toolkit;
+//import java.io.File;
+//import java.io.FileWriter;
+//import java.util.*;
+//import java.util.List;
+//import java.nio.file.*;
+//
+//import ollamaservice.OllamaServiceApi;
+//
+//public class OllamaAiPOMBuilder extends JFrame {
+//
+//    private static final String MODEL_NAME = "llama3";
+//
+//    private final OllamaServiceApi ollamaApi = new OllamaServiceApi();
+//    private JPanel chatBox;
+//    private JScrollPane scrollPane;
+//
+//    // NEW FEATURE — will store project root for package scan
+//    private File projectRootFolder = null;
+//
+//
+//    public OllamaAiPOMBuilder() {
+//        setTitle("Automation Buddy");
+//        setSize(680, 600);
+//        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+//        setLayout(new BorderLayout());
+//
+//        addHeader();
+//        addChatWindow();
+//        addInputBar();
+//
+//        // NEW — ask project folder at startup
+//        chooseProjectFolder();
+//
+//        setVisible(true);
+//    }
+//    private void chooseProjectFolder() {
+//
+//        // Force starting directory to user's current working folder
+//        File defaultDir = new File(System.getProperty("user.dir"));
+//
+//        JFileChooser chooser = new JFileChooser(defaultDir);
+//        chooser.setDialogTitle("Select Automation Project Folder");
+//        chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+//
+//        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+//
+//            projectRootFolder = chooser.getSelectedFile();
+//
+//            JOptionPane.showMessageDialog(
+//                    this,
+//                    "Project folder selected:\n" + projectRootFolder.getAbsolutePath()
+//            );
+//
+//        } else {
+//            JOptionPane.showMessageDialog(
+//                    this,
+//                    "Project folder NOT selected.\nPackage scanning disabled.",
+//                    "Warning",
+//                    JOptionPane.WARNING_MESSAGE
+//            );
+//        }
+//    }
+//
+//
+//
+// // FIXED — STRICT project-only scan
+//    private List<String> scanPackagesInProject() {
+//        List<String> packages = new ArrayList<>();
+//
+//        if (projectRootFolder == null || !projectRootFolder.exists()) {
+//            return packages;
+//        }
+//
+//        try {
+//            Path rootPath = projectRootFolder.toPath();
+//
+//            // Only walk inside selected folder
+//            Files.walk(rootPath, 25)  // max depth 25 (safe)
+//                    .filter(path -> {
+//                        // MUST be inside selected project folder
+//                        return path.startsWith(rootPath) &&
+//                               path.toString().endsWith(".java");
+//                    })
+//                    .forEach(path -> {
+//                        try {
+//                            // Read only first 10 lines for performance
+//                            List<String> lines = Files.readAllLines(path);
+//                            for (String line : lines) {
+//                                if (line.startsWith("package ")) {
+//                                    String pkg = line.replace("package", "")
+//                                            .replace(";", "")
+//                                            .trim();
+//                                    if (!packages.contains(pkg))
+//                                        packages.add(pkg);
+//                                    break;
+//                                }
+//                            }
+//                        } catch (Exception ignored) {
+//                        }
+//                    });
+//
+//        } catch (Exception ignored) {}
+//
+//        return packages;
+//    }
+//
+//
+//
+//    private void addHeader() {
+//        JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT));
+//        header.setBackground(new Color(45, 45, 45));
+//        header.setBorder(new EmptyBorder(10, 10, 10, 10));
+//
+//        JPanel avatar = new JPanel();
+//        avatar.setBackground(Color.GRAY);
+//        avatar.setPreferredSize(new Dimension(40, 40));
+//        avatar.setBorder(BorderFactory.createLineBorder(Color.WHITE, 2));
+//
+//        JPanel userInfo = new JPanel();
+//        userInfo.setLayout(new BoxLayout(userInfo, BoxLayout.Y_AXIS));
+//        userInfo.setOpaque(false);
+//
+//        JLabel name = new JLabel("Automation Buddy");
+//        name.setForeground(Color.WHITE);
+//        name.setFont(new Font("Segoe UI", Font.BOLD, 16));
+//
+//        JLabel status = new JLabel("online");
+//        status.setForeground(Color.GREEN);
+//        status.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+//
+//        userInfo.add(name);
+//        userInfo.add(status);
+//
+//        header.add(avatar);
+//        header.add(Box.createHorizontalStrut(10));
+//        header.add(userInfo);
+//        add(header, BorderLayout.NORTH);
+//    }
+//
+//
+//    private void addChatWindow() {
+//        chatBox = new JPanel();
+//        chatBox.setLayout(new BoxLayout(chatBox, BoxLayout.Y_AXIS));
+//
+//        scrollPane = new JScrollPane(chatBox);
+//        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+//
+//        add(scrollPane, BorderLayout.CENTER);
+//    }
+//
+//
+//    private void addInputBar() {
+//
+//        JPanel inputPanel = new JPanel(new BorderLayout());
+//        inputPanel.setBorder(new EmptyBorder(10, 10, 10, 10));
+//
+//        JTextField inputField = new JTextField();
+//        inputField.setPreferredSize(new Dimension(0, 35));
+//        inputField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+//
+//        JButton sendBtn = new JButton("Send");
+//        sendBtn.setPreferredSize(new Dimension(80, 35));
+//        sendBtn.setBackground(Color.BLACK);
+//        sendBtn.setForeground(Color.WHITE);
+//        sendBtn.setFont(new Font("Segoe UI", Font.BOLD, 14));
+//
+//        inputPanel.add(inputField, BorderLayout.CENTER);
+//        inputPanel.add(sendBtn, BorderLayout.EAST);
+//
+//        add(inputPanel, BorderLayout.SOUTH);
+//
+//        inputField.addActionListener(e -> sendMessage(inputField));
+//        sendBtn.addActionListener(e -> sendMessage(inputField));
+//    }
+//
+//
+//    private void sendMessage(JTextField inputField) {
+//        String question = inputField.getText().trim();
+//        if (question.isEmpty()) return;
+//
+//        addUserMessage(question);
+//        inputField.setText("");
+//
+//        new Thread(() -> {
+//            try {
+//
+//                String response;
+//
+//                if (question.startsWith("http")) {
+//                    Map<String, String> locators = LocatorCollector.collectLocators(question);
+//                    response = AutomationHelper.generateMethods(locators);
+//                } else {
+//                    response = ollamaApi.sendPrompt(MODEL_NAME, question);
+//                }
+//
+//                final String finalRes = response;
+//                SwingUtilities.invokeLater(() -> addBotMessage(finalRes));
+//
+//            } catch (Exception ex) {
+//                SwingUtilities.invokeLater(() -> addBotMessage("Error: " + ex.getMessage()));
+//            }
+//        }).start();
+//    }
+//
+//
+//    private void addUserMessage(String msg) {
+//        JPanel bubble = wrapBubble(msg, true);
+//        chatBox.add(bubble);
+//        chatBox.revalidate();
+//        scrollToBottom();
+//    }
+//
+//    private void addBotMessage(String msg) {
+//
+//        if (msg.contains("public class") || msg.contains("@FindBy")) {
+//            addCodeBlock(msg);
+//            return;
+//        }
+//
+//        JPanel bubble = wrapBubble(msg, false);
+//        chatBox.add(bubble);
+//        chatBox.revalidate();
+//        scrollToBottom();
+//    }
+//
+//
+//    private JPanel wrapBubble(String msg, boolean isUser) {
+//
+//        JTextArea text = new JTextArea(msg);
+//        text.setEditable(false);
+//        text.setLineWrap(true);
+//        text.setWrapStyleWord(true);
+//        text.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+//
+//        text.setBackground(isUser ? new Color(70, 70, 70) : new Color(230, 230, 230));
+//        text.setForeground(isUser ? Color.WHITE : Color.BLACK);
+//
+//        text.setBorder(new EmptyBorder(10, 10, 10, 10));
+//
+//        JPanel box = new JPanel(new BorderLayout());
+//        box.add(text, BorderLayout.CENTER);
+//        box.setOpaque(false);
+//        box.setBorder(new EmptyBorder(5, 10, 5, 10));
+//
+//        JPanel align = new JPanel(new BorderLayout());
+//        align.setOpaque(false);
+//
+//        if (isUser)
+//            align.add(box, BorderLayout.EAST);
+//        else
+//            align.add(box, BorderLayout.WEST);
+//
+//        return align;
+//    }
+//
+//
+//    private void addCodeBlock(String code) {
+//
+//        JPanel panel = new JPanel(new BorderLayout());
+//        panel.setBorder(new EmptyBorder(10, 10, 10, 10));
+//
+//        JTextArea area = new JTextArea(code);
+//        area.setEditable(false);
+//        area.setFont(new Font("Consolas", Font.PLAIN, 13));
+//        JScrollPane sp = new JScrollPane(area);
+//
+//        JPanel topBar = new JPanel(new FlowLayout(FlowLayout.LEFT));
+//
+//        JButton copyBtn = new JButton("Copy");
+//        JButton downloadBtn = new JButton("Add to Project");
+//
+//        copyBtn.addActionListener(e -> {
+//            Toolkit.getDefaultToolkit().getSystemClipboard().setContents(
+//                    new StringSelection(code), null);
+//        });
+//
+//        // UPDATED — Add to selected package
+//        downloadBtn.addActionListener(e -> saveInPackage(code));
+//
+//        topBar.add(copyBtn);
+//        topBar.add(downloadBtn);
+//
+//        panel.add(topBar, BorderLayout.NORTH);
+//        panel.add(sp, BorderLayout.CENTER);
+//
+//        chatBox.add(panel);
+//        chatBox.revalidate();
+//
+//        scrollToBottom();
+//    }
+//
+//
+//    // NEW FEATURE — Save class after selecting class name + package
+//    private void saveInPackage(String code) {
+//        try {
+//            if (projectRootFolder == null) {
+//                JOptionPane.showMessageDialog(this, "Project folder not selected.");
+//                return;
+//            }
+//
+//            // Ask for custom class name
+//            String className = JOptionPane.showInputDialog(this,
+//                    "Enter Class Name:", "ClassName");
+//            if (className == null || className.trim().isEmpty()) return;
+//
+//            // Ask for package
+//            List<String> packages = scanPackagesInProject();
+//            String selectedPackage = (String) JOptionPane.showInputDialog(
+//                    this,
+//                    "Select Package:",
+//                    "Package Selection",
+//                    JOptionPane.QUESTION_MESSAGE,
+//                    null,
+//                    packages.toArray(),
+//                    null
+//            );
+//            if (selectedPackage == null) return;
+//
+//            // Convert package → folder path
+//            String pkgPath = selectedPackage.replace(".", File.separator);
+//            File finalFolder = new File(projectRootFolder, pkgPath);
+//            finalFolder.mkdirs();
+//
+//            File targetFile = new File(finalFolder, className + ".java");
+//
+//            FileWriter fw = new FileWriter(targetFile);
+//            fw.write("package " + selectedPackage + ";\n\n" + code);
+//            fw.close();
+//
+//            JOptionPane.showMessageDialog(this,
+//                    "Class saved successfully:\n" + targetFile.getAbsolutePath());
+//
+//        } catch (Exception ex) {
+//            ex.printStackTrace();
+//        }
+//    }
+//
+//
+//    private void scrollToBottom() {
+//        SwingUtilities.invokeLater(() ->
+//                scrollPane.getVerticalScrollBar()
+//                        .setValue(scrollPane.getVerticalScrollBar().getMaximum())
+//        );
+//    }
+//
+//
+//    public static void main(String[] args) {
+//        SwingUtilities.invokeLater(OllamaAiPOMBuilder::new);
+//    }
+//}
+
+
+
+
+
+
+
+
+//package aiChatApplications;
+//
+//import java.awt.BorderLayout;
+//
+//import javax.swing.JFileChooser;
+//import javax.swing.JPanel;
+//import javax.swing.JScrollPane;
+//import javax.swing.SwingUtilities;
+//
+//import utilities.LocatorCollector;
+//import utilities.AutomationHelper;
+//
+//import javax.swing.*;
+//import javax.swing.border.EmptyBorder;
+//import java.awt.*;
+//import java.awt.datatransfer.StringSelection;
+//import java.awt.Toolkit;
+//import java.io.File;
+//import java.io.FileWriter;
+//import java.util.Map;
+//
+//import ollamaservice.OllamaServiceApi;
+//
+//public class OllamaAiPOMBuilder extends JFrame {
+//
+//
+//	private static final String MODEL_NAME = "llama3";
+//
+//    private final OllamaServiceApi ollamaApi = new OllamaServiceApi();
+//    private JPanel chatBox;
+//    private JScrollPane scrollPane;
+//
+//    public OllamaAiPOMBuilder() {
+//        setTitle("Automation Buddy");
+//        setSize(680, 600);
+//        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+//        setLayout(new BorderLayout());
+//
+//        addHeader();
+//        addChatWindow();
+//        addInputBar();
+//
+//        setVisible(true);
+//    }
+//
+//   
+//    private void addHeader() {
+//        JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT));
+//        header.setBackground(new Color(45, 45, 45));
+//        header.setBorder(new EmptyBorder(10, 10, 10, 10));
+//
+//        JPanel avatar = new JPanel();
+//        avatar.setBackground(Color.GRAY);  // removed PINK
+//        avatar.setPreferredSize(new Dimension(40, 40));
+//        avatar.setBorder(BorderFactory.createLineBorder(Color.WHITE, 2));
+//
+//        JPanel userInfo = new JPanel();
+//        userInfo.setLayout(new BoxLayout(userInfo, BoxLayout.Y_AXIS));
+//        userInfo.setOpaque(false);
+//
+//        JLabel name = new JLabel("Automation Buddy");
+//        name.setForeground(Color.WHITE);
+//        name.setFont(new Font("Segoe UI", Font.BOLD, 16));
+//
+//        JLabel status = new JLabel("online");
+//        status.setForeground(Color.GREEN);
+//        status.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+//
+//        userInfo.add(name);
+//        userInfo.add(status);
+//
+//        header.add(avatar);
+//        header.add(Box.createHorizontalStrut(10));
+//        header.add(userInfo);
+//        add(header, BorderLayout.NORTH);
+//    }
+//
+//    private void addChatWindow() {
+//        chatBox = new JPanel();
+//        chatBox.setLayout(new BoxLayout(chatBox, BoxLayout.Y_AXIS));
+//
+//        scrollPane = new JScrollPane(chatBox);
+//        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+//
+//        add(scrollPane, BorderLayout.CENTER);
+//    }
+//
+//    private void addInputBar() {
+//
+//        JPanel inputPanel = new JPanel(new BorderLayout());
+//        inputPanel.setBorder(new EmptyBorder(10, 10, 10, 10));
+//
+//        JTextField inputField = new JTextField();
+//        inputField.setPreferredSize(new Dimension(0, 35));
+//        inputField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+//
+//        JButton sendBtn = new JButton("Send");
+//        sendBtn.setPreferredSize(new Dimension(80, 35));
+//        sendBtn.setBackground(Color.BLACK);
+//        sendBtn.setForeground(Color.WHITE);
+//        sendBtn.setFont(new Font("Segoe UI", Font.BOLD, 14));
+//
+//        inputPanel.add(inputField, BorderLayout.CENTER);
+//        inputPanel.add(sendBtn, BorderLayout.EAST);
+//
+//        add(inputPanel, BorderLayout.SOUTH);
+//
+//        inputField.addActionListener(e -> sendMessage(inputField));
+//        sendBtn.addActionListener(e -> sendMessage(inputField));
+//    }
+//
+//   
+//    private void sendMessage(JTextField inputField) {
+//        String question = inputField.getText().trim();
+//        if (question.isEmpty()) return;
+//
+//        addUserMessage(question);
+//        inputField.setText("");
+//
+//        new Thread(() -> {
+//            try {
+//
+//                String response;
+//
+//                if (question.startsWith("http")) {
+//                    Map<String, String> locators = LocatorCollector.collectLocators(question);
+//                    response = AutomationHelper.generateMethods(locators);
+//                } else {
+//                    response = ollamaApi.sendPrompt(MODEL_NAME, question);
+//                }
+//
+//                final String finalRes = response;
+//                SwingUtilities.invokeLater(() -> addBotMessage(finalRes));
+//
+//            } catch (Exception ex) {
+//                SwingUtilities.invokeLater(() -> addBotMessage("Error: " + ex.getMessage()));
+//            }
+//        }).start();
+//    }
+//
+//   
+//    private void addUserMessage(String msg) {
+//        JPanel bubble = wrapBubble(msg, true);
+//        chatBox.add(bubble);
+//        chatBox.revalidate();
+//        scrollToBottom();
+//    }
+//
+//    private void addBotMessage(String msg) {
+//
+//        if (msg.contains("public class") || msg.contains("@FindBy")) {
+//            addCodeBlock(msg);
+//            return;
+//        }
+//
+//        JPanel bubble = wrapBubble(msg, false);
+//        chatBox.add(bubble);
+//        chatBox.revalidate();
+//        scrollToBottom();
+//    }
+//
+//   
+//    private JPanel wrapBubble(String msg, boolean isUser) {
+//
+//        JTextArea text = new JTextArea(msg);
+//        text.setEditable(false);
+//        text.setLineWrap(true);
+//        text.setWrapStyleWord(true);
+//        text.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+//
+//        
+//        text.setBackground(isUser ? new Color(70, 70, 70) : new Color(230, 230, 230));
+//        text.setForeground(isUser ? Color.WHITE : Color.BLACK);
+//
+//        text.setBorder(new EmptyBorder(10, 10, 10, 10));
+//
+//        JPanel box = new JPanel(new BorderLayout());
+//        box.add(text, BorderLayout.CENTER);
+//        box.setOpaque(false);
+//        box.setBorder(new EmptyBorder(5, 10, 5, 10));
+//
+//        JPanel align = new JPanel(new BorderLayout());
+//        align.setOpaque(false);
+//
+//        if (isUser)
+//            align.add(box, BorderLayout.EAST);
+//        else
+//            align.add(box, BorderLayout.WEST);
+//
+//        return align;
+//    }
+//
+//    
+//    private void addCodeBlock(String code) {
+//
+//        JPanel panel = new JPanel(new BorderLayout());
+//        panel.setBorder(new EmptyBorder(10, 10, 10, 10));
+//
+//        JTextArea area = new JTextArea(code);
+//        area.setEditable(false);
+//        area.setFont(new Font("Consolas", Font.PLAIN, 13));
+//        JScrollPane sp = new JScrollPane(area);
+//
+//        JPanel topBar = new JPanel(new FlowLayout(FlowLayout.LEFT));
+//        
+//        JButton copyBtn = new JButton("Copy");
+//        JButton downloadBtn = new JButton("Download .java");
+//
+//        copyBtn.addActionListener(e -> {
+//            Toolkit.getDefaultToolkit().getSystemClipboard().setContents(
+//                    new StringSelection(code), null);
+//        });
+//
+//        downloadBtn.addActionListener(e -> saveFile(code));
+//
+//        topBar.add(copyBtn);
+//        topBar.add(downloadBtn);
+//
+//        panel.add(topBar, BorderLayout.NORTH);
+//        panel.add(sp, BorderLayout.CENTER);
+//
+//        chatBox.add(panel);
+//        chatBox.revalidate();
+//
+//        scrollToBottom();
+//    }
+//    
+//    private static final long serialVersionUID = 8994462401874864365L;
+//
+//    private void saveFile(String code) {
+//        try {
+//            JFileChooser chooser = new JFileChooser();
+//            chooser.setDialogTitle("Save Java File");
+//
+//            if (chooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+//
+//                File file = chooser.getSelectedFile();
+//
+//                if (!file.getName().endsWith(".java"))
+//                    file = new File(file.getAbsolutePath() + ".java");
+//
+//                FileWriter writer = new FileWriter(file);
+//                writer.write(code);
+//                writer.close();
+//            }
+//        } catch (Exception ex) {
+//            ex.printStackTrace();
+//        }
+//    }
+//
+//    private void scrollToBottom() {
+//        SwingUtilities.invokeLater(() ->
+//                scrollPane.getVerticalScrollBar()
+//                        .setValue(scrollPane.getVerticalScrollBar().getMaximum())
+//        );
+//    }
+//
+//    public static void main(String[] args) {
+//        SwingUtilities.invokeLater(OllamaAiPOMBuilder::new);
+//    }
+//    
+//}
+//
+//
+//
+//

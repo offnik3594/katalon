@@ -1,0 +1,45 @@
+package utilities;
+
+import java.util.Map;
+
+public class AutomationHelper {
+
+    public static String generateMethods(Map<String, String> locators) {
+
+        StringBuilder sb = new StringBuilder();
+
+        sb.append("import org.openqa.selenium.*;\n");
+        sb.append("import org.openqa.selenium.support.*;\n\n");
+        sb.append("public class GeneratedPage {\n\n");
+        sb.append("    WebDriver driver;\n\n");
+
+        sb.append("    public GeneratedPage(WebDriver driver) {\n");
+        sb.append("        this.driver = driver;\n");
+        sb.append("        PageFactory.initElements(driver, this);\n");
+        sb.append("    }\n\n");
+
+        for (String key : locators.keySet()) {
+            sb.append("    @FindBy(" + locators.get(key) + ")\n");
+            sb.append("    WebElement " + key + ";\n\n");
+
+            sb.append("    public void click_" + key + "() {\n");
+            sb.append("        " + key + ".click();\n");
+            sb.append("    }\n\n");
+
+           
+            sb.append("    public void type_" + key + "(String text) {\n");
+            sb.append("        " + key + ".sendKeys(text);\n");
+            sb.append("    }\n\n");
+
+            sb.append("    public String getText_" + key + "() {\n");
+            sb.append("        return " + key + ".getText();\n");
+            sb.append("    }\n\n");
+        }
+
+        sb.append("}\n");
+
+        return sb.toString();
+    }
+}
+
+

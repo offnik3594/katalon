@@ -1,0 +1,1135 @@
+package com.amazone.pages;
+
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.FindBy;
+import org.openqa.selenium.support.PageFactory;
+
+
+public class HomePage {
+
+    WebDriver driver;
+
+    public HomePage(WebDriver driver) {
+        this.driver = driver;
+        PageFactory.initElements(driver, this);
+    }
+
+    @FindBy(id="nav-logo-sprites")
+    public WebElement navLogoSprites;
+
+    public void clickNavLogoSprites() {
+        navLogoSprites.click();
+    }
+
+    @FindBy(id="nav-global-location-popover-link")
+    public WebElement navGlobalLocationPopoverLink;
+
+    public void clickNavGlobalLocationPopoverLink() {
+        navGlobalLocationPopoverLink.click();
+    }
+
+    @FindBy(id="twotabsearchtextbox")
+    public WebElement twotabsearchtextbox;
+
+    public void typeIntoTwotabsearchtextbox(String text) {
+        twotabsearchtextbox.sendKeys(text);
+    }
+
+    @FindBy(id="nav-search-submit-button")
+    public WebElement navSearchSubmitButton;
+
+    public void typeIntoNavSearchSubmitButton(String text) {
+        navSearchSubmitButton.sendKeys(text);
+    }
+
+    @FindBy(xpath="/html/body/div/header/div/div/div[3]/div/div/a")
+    public WebElement chooseALanguageForShoppingInAmazonIndiaTheCurrentSelectionIsEnglishEN;
+
+    public void clickChooseALanguageForShoppingInAmazonIndiaTheCurrentSelectionIsEnglishEN() {
+        chooseALanguageForShoppingInAmazonIndiaTheCurrentSelectionIsEnglishEN.click();
+    }
+
+    @FindBy(xpath="/html/body/div/header/div/div/div[3]/div/div/button")
+    public WebElement expandToChangeLanguageOrCountry;
+
+    public void clickExpandToChangeLanguageOrCountry() {
+        expandToChangeLanguageOrCountry.click();
+    }
+
+    @FindBy(xpath="/html/body/div/header/div/div/div[3]/div/div[2]/a")
+    public WebElement helloSignInAccountLists;
+
+    public void clickHelloSignInAccountLists() {
+        helloSignInAccountLists.click();
+    }
+
+    @FindBy(xpath="/html/body/div/header/div/div/div[3]/div/div[2]/button")
+    public WebElement expandAccountAndLists;
+
+    public void clickExpandAccountAndLists() {
+        expandAccountAndLists.click();
+    }
+
+    @FindBy(id="nav-orders")
+    public WebElement navOrders;
+
+    public void clickNavOrders() {
+        navOrders.click();
+    }
+
+    @FindBy(id="nav-cart")
+    public WebElement navCart;
+
+    public void clickNavCart() {
+        navCart.click();
+    }
+
+    @FindBy(id="nav-hamburger-menu")
+    public WebElement navHamburgerMenu;
+
+    public void clickNavHamburgerMenu() {
+        navHamburgerMenu.click();
+    }
+
+    @FindBy(xpath="/html/body/div/header/div/div[6]/div[2]/div/div/ul/li/div/a")
+    public WebElement fresh;
+
+    public void clickFresh() {
+        fresh.click();
+    }
+
+    @FindBy(xpath="/html/body/div/header/div/div[6]/div[2]/div/div/ul/li/div/button")
+    public WebElement freshDetails;
+
+    public void clickFreshDetails() {
+        freshDetails.click();
+    }
+
+    @FindBy(xpath="/html/body/div/header/div/div[6]/div[2]/div/div/ul/li[2]/div/a")
+    public WebElement mXPlayer;
+
+    public void clickMXPlayer() {
+        mXPlayer.click();
+    }
+
+    @FindBy(xpath="/html/body/div/header/div/div[6]/div[2]/div/div/ul/li[3]/div/a")
+    public WebElement sell;
+
+    public void clickSell() {
+        sell.click();
+    }
+
+    @FindBy(xpath="/html/body/div/header/div/div[6]/div[2]/div/div/ul/li[4]/div/a")
+    public WebElement bestsellers;
+
+    public void clickBestsellers() {
+        bestsellers.click();
+    }
+
+    @FindBy(xpath="/html/body/div/header/div/div[6]/div[2]/div/div/ul/li[5]/div/a")
+    public WebElement mobiles;
+
+    public void clickMobiles() {
+        mobiles.click();
+    }
+
+    @FindBy(xpath="/html/body/div/header/div/div[6]/div[2]/div/div/ul/li[6]/div/a")
+    public WebElement todaySDeals;
+
+    public void clickTodaySDeals() {
+        todaySDeals.click();
+    }
+
+    @FindBy(xpath="/html/body/div/header/div/div[6]/div[2]/div/div/ul/li[7]/div/a")
+    public WebElement customerService;
+
+    public void clickCustomerService() {
+        customerService.click();
+    }
+
+    @FindBy(xpath="/html/body/div/header/div/div[6]/div[2]/div/div/ul/li[8]/div/a")
+    public WebElement prime;
+
+    public void clickPrime() {
+        prime.click();
+    }
+
+    @FindBy(xpath="/html/body/div/header/div/div[6]/div[2]/div/div/ul/li[8]/div/button")
+    public WebElement primeDetails;
+
+    public void clickPrimeDetails() {
+        primeDetails.click();
+    }
+
+    @FindBy(xpath="/html/body/div/header/div/div[6]/div[2]/div/div/ul/li[9]/div/a")
+    public WebElement newReleases;
+
+    public void clickNewReleases() {
+        newReleases.click();
+    }
+
+    @FindBy(xpath="/html/body/div/header/div/div[6]/div[2]/div/div/ul/li[10]/div/a")
+    public WebElement amazonPay;
+
+    public void clickAmazonPay() {
+        amazonPay.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div/div/div/div/div/div/a")
+    public WebElement previousSlide;
+
+    public void clickPreviousSlide() {
+        previousSlide.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div/div/div/div/div/div[2]/div/ol/li[3]/div/div/a")
+    public WebElement element25;
+
+    public void clickElement25() {
+        element25.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div/div/div/div/div/div[3]/a")
+    public WebElement nextSlide;
+
+    public void clickNextSlide() {
+        nextSlide.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div/div/div[2]/div/div/a")
+    public WebElement cushionCoversBedsheetsMore;
+
+    public void clickCushionCoversBedsheetsMore() {
+        cushionCoversBedsheetsMore.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div/div/div[2]/div/div[2]/a")
+    public WebElement figurinesVasesMore;
+
+    public void clickFigurinesVasesMore() {
+        figurinesVasesMore.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div/div/div[2]/div[2]/div/a")
+    public WebElement homeStorage;
+
+    public void clickHomeStorage() {
+        homeStorage.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div/div/div[2]/div[2]/div[2]/a")
+    public WebElement lightingSolutions;
+
+    public void clickLightingSolutions() {
+        lightingSolutions.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div/div/div[3]/a")
+    public WebElement revampYourHomeInStyleExploreAll;
+
+    public void clickRevampYourHomeInStyleExploreAll() {
+        revampYourHomeInStyleExploreAll.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[2]/div/div[2]/div/div/a")
+    public WebElement cleaning;
+
+    public void clickCleaning() {
+        cleaning.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[2]/div/div[2]/div/div[2]/a")
+    public WebElement bathAccessories;
+
+    public void clickBathAccessories() {
+        bathAccessories.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[2]/div/div[2]/div[2]/div/a")
+    public WebElement homeTools;
+
+    public void clickHomeTools() {
+        homeTools.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[2]/div/div[2]/div[2]/div[2]/a")
+    public WebElement wallpapers;
+
+    public void clickWallpapers() {
+        wallpapers.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[2]/div/div[3]/a")
+    public WebElement starting49DealsOnHomeEssentialsExploreAll;
+
+    public void clickStarting49DealsOnHomeEssentialsExploreAll() {
+        starting49DealsOnHomeEssentialsExploreAll.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[3]/div/div[2]/div/div/a")
+    public WebElement upTo45OffLaptops;
+
+    public void clickUpTo45OffLaptops() {
+        upTo45OffLaptops.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[3]/div/div[2]/div/div[2]/a")
+    public WebElement upTo60OffKitchenAppliances;
+
+    public void clickUpTo60OffKitchenAppliances() {
+        upTo60OffKitchenAppliances.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[3]/div/div[2]/div[2]/div/a")
+    public WebElement min50OffOfficeFurniture;
+
+    public void clickMin50OffOfficeFurniture() {
+        min50OffOfficeFurniture.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[3]/div/div[2]/div[2]/div[2]/a")
+    public WebElement upTo40OffTelevisions;
+
+    public void clickUpTo40OffTelevisions() {
+        upTo40OffTelevisions.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[3]/div/div[3]/a")
+    public WebElement bulkOrderDiscountsUpTo18GSTSavingsCreateAFreeAccount;
+
+    public void clickBulkOrderDiscountsUpTo18GSTSavingsCreateAFreeAccount() {
+        bulkOrderDiscountsUpTo18GSTSavingsCreateAFreeAccount.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[4]/div/div[2]/div/div/a")
+    public WebElement aCs;
+
+    public void clickACs() {
+        aCs.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[4]/div/div[2]/div/div[2]/a")
+    public WebElement refrigerators;
+
+    public void clickRefrigerators() {
+        refrigerators.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[4]/div/div[2]/div[2]/div/a")
+    public WebElement microwaves;
+
+    public void clickMicrowaves() {
+        microwaves.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[4]/div/div[2]/div[2]/div[2]/a")
+    public WebElement washingMachines;
+
+    public void clickWashingMachines() {
+        washingMachines.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[4]/div/div[3]/a")
+    public WebElement appliancesForYourHomeUpTo55OffSeeMore;
+
+    public void clickAppliancesForYourHomeUpTo55OffSeeMore() {
+        appliancesForYourHomeUpTo55OffSeeMore.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[5]/div/div[2]/div/div/a")
+    public WebElement boAt;
+
+    public void clickBoAt() {
+        boAt.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[5]/div/div[2]/div/div[2]/a")
+    public WebElement boult;
+
+    public void clickBoult() {
+        boult.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[5]/div/div[2]/div[2]/div/a")
+    public WebElement noise;
+
+    public void clickNoise() {
+        noise.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[5]/div/div[2]/div[2]/div[2]/a")
+    public WebElement starting149Zebronics;
+
+    public void clickStarting149Zebronics() {
+        starting149Zebronics.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[5]/div/div[3]/a")
+    public WebElement starting149HeadphonesSeeAllOffers;
+
+    public void clickStarting149HeadphonesSeeAllOffers() {
+        starting149HeadphonesSeeAllOffers.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[6]/div/div[2]/div/div/a")
+    public WebElement cleaningAccessories;
+
+    public void clickCleaningAccessories() {
+        cleaningAccessories.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[6]/div/div[2]/div/div[2]/a")
+    public WebElement tyreRimCare;
+
+    public void clickTyreRimCare() {
+        tyreRimCare.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[6]/div/div[2]/div[2]/div/a")
+    public WebElement helmets;
+
+    public void clickHelmets() {
+        helmets.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[6]/div/div[2]/div[2]/div[2]/a")
+    public WebElement vacuumCleaner;
+
+    public void clickVacuumCleaner() {
+        vacuumCleaner.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div/div[6]/div/div[3]/a")
+    public WebElement automotiveEssentialsUpTo60OffSeeMore;
+
+    public void clickAutomotiveEssentialsUpTo60OffSeeMore() {
+        automotiveEssentialsUpTo60OffSeeMore.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div/div/div/div[2]/div/ul/li/span/a")
+    public WebElement element57;
+
+    public void clickElement57() {
+        element57.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div/div/div/div[2]/div/ul/li[2]/span/a")
+    public WebElement element58;
+
+    public void clickElement58() {
+        element58.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div/div/div/div[2]/div/ul/li[3]/span/a")
+    public WebElement element59;
+
+    public void clickElement59() {
+        element59.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div/div/div/div[2]/div/ul/li[4]/span/a")
+    public WebElement element60;
+
+    public void clickElement60() {
+        element60.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div/div/div/div[2]/div/ul/li[5]/span/a")
+    public WebElement element61;
+
+    public void clickElement61() {
+        element61.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div/div/div/div[2]/div/ul/li[6]/span/a")
+    public WebElement element62;
+
+    public void clickElement62() {
+        element62.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div/div/div/div[2]/a")
+    public WebElement carouselPreviousSlide;
+
+    public void clickCarouselPreviousSlide() {
+        carouselPreviousSlide.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div/div/div/div[2]/a[2]")
+    public WebElement carouselNextSlide;
+
+    public void clickCarouselNextSlide() {
+        carouselNextSlide.click();
+    }
+
+  
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[2]/div/div/div[2]/div/ul/li/span/a")
+    public WebElement element66;
+
+    public void clickElement66() {
+        element66.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[2]/div/div/div[2]/div/ul/li[2]/span/a")
+    public WebElement element67;
+
+    public void clickElement67() {
+        element67.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[2]/div/div/div[2]/div/ul/li[3]/span/a")
+    public WebElement element68;
+
+    public void clickElement68() {
+        element68.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[2]/div/div/div[2]/div/ul/li[4]/span/a")
+    public WebElement element69;
+
+    public void clickElement69() {
+        element69.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[3]/div/div[2]/div/div/div/div/div/div/div[2]/div/ol/li/a")
+    public WebElement element70;
+
+    public void clickElement70() {
+        element70.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[3]/div/div[2]/div/div/div/div/div/div/div[2]/div/ol/li[2]/a")
+    public WebElement element71;
+
+    public void clickElement71() {
+        element71.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[3]/div/div[2]/div/div[2]/a")
+    public WebElement justLatestScalpMassageSolarPoweredScalpMassagerMarblePin;
+
+    public void clickJustLatestScalpMassageSolarPoweredScalpMassagerMarblePin() {
+        justLatestScalpMassageSolarPoweredScalpMassagerMarblePin.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[4]/div/div[2]/div/div/a")
+    public WebElement element73;
+
+    public void clickElement73() {
+        element73.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[4]/div/div[2]/div/div[2]/a")
+    public WebElement element74;
+
+    public void clickElement74() {
+        element74.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[4]/div/div[2]/div/div[3]/a")
+    public WebElement element75;
+
+    public void clickElement75() {
+        element75.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[4]/div/div[2]/div/div[4]/a")
+    public WebElement element76;
+
+    public void clickElement76() {
+        element76.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[5]/div/div[2]/div/div/div/div/div/div/div[2]/div/ol/li/a")
+    public WebElement element77;
+
+    public void clickElement77() {
+        element77.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[5]/div/div[2]/div/div[2]/a")
+    public WebElement mIHAIGlycerinSoapBaseMeltAndPour100PureNaturalHandmade;
+
+    public void clickMIHAIGlycerinSoapBaseMeltAndPour100PureNaturalHandmade() {
+        mIHAIGlycerinSoapBaseMeltAndPour100PureNaturalHandmade.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[6]/div/div[2]/div/div/div/div/div/div/div[2]/div/ol/li/a")
+    public WebElement element79;
+
+    public void clickElement79() {
+        element79.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[6]/div/div[2]/div/div/div/div/div/div/div[2]/div/ol/li[2]/a")
+    public WebElement element80;
+
+    public void clickElement80() {
+        element80.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[6]/div/div[2]/div/div[2]/a")
+    public WebElement hagoRefrigeratorOrganizerContainerWith6GridCompartments1200MLF;
+
+    public void clickHagoRefrigeratorOrganizerContainerWith6GridCompartments1200MLF() {
+        hagoRefrigeratorOrganizerContainerWith6GridCompartments1200MLF.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[7]/div/div/div/span/a")
+    public WebElement seeMore;
+
+    public void clickSeeMore() {
+        seeMore.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[7]/div/div/div[2]/div/ul/li/span/a")
+    public WebElement element83;
+
+    public void clickElement83() {
+        element83.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[7]/div/div/div[2]/div/ul/li[2]/span/a")
+    public WebElement element84;
+
+    public void clickElement84() {
+        element84.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[7]/div/div/div[2]/div/ul/li[3]/span/a")
+    public WebElement element85;
+
+    public void clickElement85() {
+        element85.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[7]/div/div/div[2]/div/ul/li[4]/span/a")
+    public WebElement element86;
+
+    public void clickElement86() {
+        element86.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[7]/div/div/div[2]/div/ul/li[5]/span/a")
+    public WebElement element87;
+
+    public void clickElement87() {
+        element87.click();
+    }
+
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[8]/div/div/div[2]/div/ul/li/span/a")
+    public WebElement element89;
+
+    public void clickElement89() {
+        element89.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[8]/div/div/div[2]/div/ul/li[2]/span/a")
+    public WebElement element90;
+
+    public void clickElement90() {
+        element90.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[8]/div/div/div[2]/div/ul/li[3]/span/a")
+    public WebElement element91;
+
+    public void clickElement91() {
+        element91.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[8]/div/div/div[2]/div/ul/li[4]/span/a")
+    public WebElement element92;
+
+    public void clickElement92() {
+        element92.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[8]/div/div/div[2]/div/ul/li[5]/span/a")
+    public WebElement element93;
+
+    public void clickElement93() {
+        element93.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[9]/div/div[2]/div/div/div/div/div/div/div[2]/div/ol/li/a")
+    public WebElement element94;
+
+    public void clickElement94() {
+        element94.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[9]/div/div[2]/div/div/div/div/div/div/div[2]/div/ol/li[2]/a")
+    public WebElement element95;
+
+    public void clickElement95() {
+        element95.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[9]/div/div[2]/div/div[2]/a")
+    public WebElement cuteSoftElephantToyForKids28CmPlushStuffedAnimalUltraSoftSafe;
+
+    public void clickCuteSoftElephantToyForKids28CmPlushStuffedAnimalUltraSoftSafe() {
+        cuteSoftElephantToyForKids28CmPlushStuffedAnimalUltraSoftSafe.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[10]/div/div[2]/div/div/div/div/div/div/div[2]/div/ol/li/a")
+    public WebElement element97;
+
+    public void clickElement97() {
+        element97.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[10]/div/div[2]/div/div/div/div/div/div/div[2]/div/ol/li[2]/a")
+    public WebElement element98;
+
+    public void clickElement98() {
+        element98.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[10]/div/div[2]/div/div[2]/a")
+    public WebElement tHELAGAADIMenAnkleSocks;
+
+    public void clickTHELAGAADIMenAnkleSocks() {
+        tHELAGAADIMenAnkleSocks.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[11]/div/div[2]/div/div/div/div/div/div/div[2]/div/ol/li/a")
+    public WebElement element100;
+
+    public void clickElement100() {
+        element100.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[11]/div/div[2]/div/div/div/div/div/div/div[2]/div/ol/li[2]/a")
+    public WebElement element101;
+
+    public void clickElement101() {
+        element101.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[11]/div/div[2]/div/div[2]/a")
+    public WebElement chalkMyThemeOurHappyPlaceWoodenWallHangingHangerForLivi;
+
+    public void clickChalkMyThemeOurHappyPlaceWoodenWallHangingHangerForLivi() {
+        chalkMyThemeOurHappyPlaceWoodenWallHangingHangerForLivi.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[12]/div/div[2]/div/div/div/div/div/div/div[2]/div/ol/li/a")
+    public WebElement element103;
+
+    public void clickElement103() {
+        element103.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[12]/div/div[2]/div/div/div/div/div/div/div[2]/div/ol/li[2]/a")
+    public WebElement element104;
+
+    public void clickElement104() {
+        element104.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[12]/div/div[2]/div/div[2]/a")
+    public WebElement ozoneFurnitureEngineeringWoodBookShelfWithModernFurniture;
+
+    public void clickOzoneFurnitureEngineeringWoodBookShelfWithModernFurniture() {
+        ozoneFurnitureEngineeringWoodBookShelfWithModernFurniture.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[13]/div/div/div/span/a")
+    public WebElement exploreMore;
+
+    public void clickExploreMore() {
+        exploreMore.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[13]/div/div/div[2]/div/ul/li/span/a")
+    public WebElement element107;
+
+    public void clickElement107() {
+        element107.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[13]/div/div/div[2]/div/ul/li[2]/span/a")
+    public WebElement element108;
+
+    public void clickElement108() {
+        element108.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[13]/div/div/div[2]/div/ul/li[3]/span/a")
+    public WebElement element109;
+
+    public void clickElement109() {
+        element109.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[13]/div/div/div[2]/div/ul/li[4]/span/a")
+    public WebElement element110;
+
+    public void clickElement110() {
+        element110.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[13]/div/div/div[2]/div/ul/li[5]/span/a")
+    public WebElement element111;
+
+    public void clickElement111() {
+        element111.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[14]/div/div/div/div/a")
+    public WebElement seeMoreFromAmazonLive;
+
+    public void clickSeeMoreFromAmazonLive() {
+        seeMoreFromAmazonLive.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[14]/div/div/div[2]/div/div/div[2]/button")
+    public WebElement tapWatchNowToSeeBroadcastInImmersiveView;
+
+    public void clickTapWatchNowToSeeBroadcastInImmersiveView() {
+        tapWatchNowToSeeBroadcastInImmersiveView.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[14]/div/div/div[2]/div/div/div[2]/div[5]/div/button")
+    public WebElement unmute;
+
+    public void clickUnmute() {
+        unmute.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[14]/div/div/div[2]/div/div/div[2]/div[5]/button")
+    public WebElement play;
+
+    public void clickPlay() {
+        play.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[14]/div/div/div[2]/div/div[2]/span[2]/a")
+    public WebElement earnsCommissions;
+
+    public void clickEarnsCommissions() {
+        earnsCommissions.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[15]/div/div[2]/div/div/div/div/div/div/div[2]/div/ol/li/a")
+    public WebElement element117;
+
+    public void clickElement117() {
+        element117.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[15]/div/div[2]/div/div/div/div/div/div/div[2]/div/ol/li[2]/a")
+    public WebElement element118;
+
+    public void clickElement118() {
+        element118.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[15]/div/div[2]/div/div[2]/a")
+    public WebElement sonyHTS20RReal51chDolbyDigitalSoundbarForTVWithSubwooferAndC;
+
+    public void clickSonyHTS20RReal51chDolbyDigitalSoundbarForTVWithSubwooferAndC() {
+        sonyHTS20RReal51chDolbyDigitalSoundbarForTVWithSubwooferAndC.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[19]/div/div/div/span/a")
+    public WebElement seeAllOffers;
+
+    public void clickSeeAllOffers() {
+        seeAllOffers.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[19]/div/div/div[2]/div/ul/li/span/a")
+    public WebElement element121;
+
+    public void clickElement121() {
+        element121.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[19]/div/div/div[2]/div/ul/li[2]/span/a")
+    public WebElement element122;
+
+    public void clickElement122() {
+        element122.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[19]/div/div/div[2]/div/ul/li[3]/span/a")
+    public WebElement element123;
+
+    public void clickElement123() {
+        element123.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[19]/div/div/div[2]/div/ul/li[4]/span/a")
+    public WebElement element124;
+
+    public void clickElement124() {
+        element124.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div/div[2]/div[2]/div/div[19]/div/div/div[2]/div/ul/li[5]/span/a")
+    public WebElement element125;
+
+    public void clickElement125() {
+        element125.click();
+    }
+
+    @FindBy(id="navBackToTop")
+    public WebElement navBackToTop;
+
+    public void clickNavBackToTop() {
+        navBackToTop.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div/div/div/ul/li/a")
+    public WebElement aboutAmazon;
+
+    public void clickAboutAmazon() {
+        aboutAmazon.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div/div/div/ul/li[2]/a")
+    public WebElement careers;
+
+    public void clickCareers() {
+        careers.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div/div/div/ul/li[3]/a")
+    public WebElement pressReleases;
+
+    public void clickPressReleases() {
+        pressReleases.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div/div/div/ul/li[4]/a")
+    public WebElement amazonScience;
+
+    public void clickAmazonScience() {
+        amazonScience.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div/div/div[3]/ul/li/a")
+    public WebElement facebook;
+
+    public void clickFacebook() {
+        facebook.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div/div/div[3]/ul/li[2]/a")
+    public WebElement twitter;
+
+    public void clickTwitter() {
+        twitter.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div/div/div[3]/ul/li[3]/a")
+    public WebElement instagram;
+
+    public void clickInstagram() {
+        instagram.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div/div/div[5]/ul/li/a")
+    public WebElement sellOnAmazon;
+
+    public void clickSellOnAmazon() {
+        sellOnAmazon.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div/div/div[5]/ul/li[2]/a")
+    public WebElement sellUnderAmazonAccelerator;
+
+    public void clickSellUnderAmazonAccelerator() {
+        sellUnderAmazonAccelerator.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div/div/div[5]/ul/li[3]/a")
+    public WebElement protectAndBuildYourBrand;
+
+    public void clickProtectAndBuildYourBrand() {
+        protectAndBuildYourBrand.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div/div/div[5]/ul/li[4]/a")
+    public WebElement amazonGlobalSelling;
+
+    public void clickAmazonGlobalSelling() {
+        amazonGlobalSelling.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div/div/div[5]/ul/li[5]/a")
+    public WebElement supplyToAmazon;
+
+    public void clickSupplyToAmazon() {
+        supplyToAmazon.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div/div/div[5]/ul/li[6]/a")
+    public WebElement becomeAnAffiliate;
+
+    public void clickBecomeAnAffiliate() {
+        becomeAnAffiliate.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div/div/div[5]/ul/li[7]/a")
+    public WebElement fulfilmentByAmazon;
+
+    public void clickFulfilmentByAmazon() {
+        fulfilmentByAmazon.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div/div/div[5]/ul/li[8]/a")
+    public WebElement advertiseYourProducts;
+
+    public void clickAdvertiseYourProducts() {
+        advertiseYourProducts.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div/div/div[5]/ul/li[9]/a")
+    public WebElement amazonPayOnMerchants;
+
+    public void clickAmazonPayOnMerchants() {
+        amazonPayOnMerchants.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div/div/div[7]/ul/li/a")
+    public WebElement yourAccount;
+
+    public void clickYourAccount() {
+        yourAccount.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div/div/div[7]/ul/li[2]/a")
+    public WebElement returnsCentre;
+
+    public void clickReturnsCentre() {
+        returnsCentre.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div/div/div[7]/ul/li[3]/a")
+    public WebElement recallsAndProductSafetyAlerts;
+
+    public void clickRecallsAndProductSafetyAlerts() {
+        recallsAndProductSafetyAlerts.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div/div/div[7]/ul/li[5]/a")
+    public WebElement amazonAppDownload;
+
+    public void clickAmazonAppDownload() {
+        amazonAppDownload.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div/div/div[7]/ul/li[6]/a")
+    public WebElement help;
+
+    public void clickHelp() {
+        help.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div[3]/span/div/a")
+    public WebElement amazonIndiaHome;
+
+    public void clickAmazonIndiaHome() {
+        amazonIndiaHome.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div[3]/span[2]/div/div/a")
+    public WebElement chooseALanguageForShoppingCurrentSelectionIsEnglish;
+
+    public void clickChooseALanguageForShoppingCurrentSelectionIsEnglish() {
+        chooseALanguageForShoppingCurrentSelectionIsEnglish.click();
+    }
+
+ 
+
+    @FindBy(id="icp-touch-link-country")
+    public WebElement icpTouchLinkCountry;
+
+    public void clickIcpTouchLinkCountry() {
+        icpTouchLinkCountry.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div[4]/div/ul/li/a")
+    public WebElement abeBooksBooksArtCollectibles;
+
+    public void clickAbeBooksBooksArtCollectibles() {
+        abeBooksBooksArtCollectibles.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div[4]/div/ul/li[3]/a")
+    public WebElement amazonWebServicesScalableCloudComputingServices;
+
+    public void clickAmazonWebServicesScalableCloudComputingServices() {
+        amazonWebServicesScalableCloudComputingServices.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div[4]/div/ul/li[5]/a")
+    public WebElement audibleDownloadAudioBooks;
+
+    public void clickAudibleDownloadAudioBooks() {
+        audibleDownloadAudioBooks.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div[4]/div/ul/li[7]/a")
+    public WebElement iMDbMoviesTVCelebrities;
+
+    public void clickIMDbMoviesTVCelebrities() {
+        iMDbMoviesTVCelebrities.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div[4]/div/ul[2]/li/a")
+    public WebElement shopbopDesignerFashionBrands;
+
+    public void clickShopbopDesignerFashionBrands() {
+        shopbopDesignerFashionBrands.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div[4]/div/ul[2]/li[3]/a")
+    public WebElement amazonBusinessEverythingForYourBusiness;
+
+    public void clickAmazonBusinessEverythingForYourBusiness() {
+        amazonBusinessEverythingForYourBusiness.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div[4]/div/ul[2]/li[5]/a")
+    public WebElement primeNow2HourDeliveryOnEverydayItems;
+
+    public void clickPrimeNow2HourDeliveryOnEverydayItems() {
+        primeNow2HourDeliveryOnEverydayItems.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div[4]/div/ul[2]/li[7]/a")
+    public WebElement amazonPrimeMusic100MillionSongsAdFreeOver15MillionPodcastEpisodes;
+
+    public void clickAmazonPrimeMusic100MillionSongsAdFreeOver15MillionPodcastEpisodes() {
+        amazonPrimeMusic100MillionSongsAdFreeOver15MillionPodcastEpisodes.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div[5]/ul/li/a")
+    public WebElement conditionsOfUseSale;
+
+    public void clickConditionsOfUseSale() {
+        conditionsOfUseSale.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div[5]/ul/li[2]/a")
+    public WebElement privacyNotice;
+
+    public void clickPrivacyNotice() {
+        privacyNotice.click();
+    }
+
+    @FindBy(xpath="/html/body/div/div[3]/div[5]/ul/li[3]/a")
+    public WebElement interestBasedAds;
+
+    public void clickInterestBasedAds() {
+        interestBasedAds.click();
+    }
+
+}

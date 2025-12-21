@@ -1,0 +1,87 @@
+package utilities;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.jsoup.select.Elements;
+
+public class LocatorCollector {
+
+	 public static DocumentListener onTextChange(Runnable r) {
+	        return new DocumentListener() {
+	            public void insertUpdate(DocumentEvent e) { r.run(); }
+	            public void removeUpdate(DocumentEvent e) { r.run(); }
+	            public void changedUpdate(DocumentEvent e) { r.run(); }
+	        };
+	    }
+
+    public static Map<String, String> collectLocators(String url) throws Exception {
+
+        Document doc = Jsoup.connect(url).get();
+        Map<String, String> locators = new LinkedHashMap<>();
+
+        Elements all = doc.select("*");
+
+        int index = 1;
+
+        for (Element el : all) {
+            String tag = el.tagName();
+
+            // Skip layout-only elements
+            if (tag.equals("html") || tag.equals("head") || tag.equals("script") || tag.equals("style"))
+                continue;
+
+            String keyName = "";
+            String locator = "";
+
+           
+            if (el.hasAttr("id") && !el.attr("id").isBlank()) {
+                keyName = el.attr("id");
+                locator = "By.id(\"" + el.attr("id") + "\")";
+            }
+
+            else if (el.hasAttr("name") && !el.attr("name").isBlank()) {
+                keyName = el.attr("name");
+                locator = "By.name(\"" + el.attr("name") + "\")";
+            }
+
+        
+            else if (!el.text().isBlank() && el.text().length() < 25) {
+                keyName = tag + "_" + el.text().replace(" ", "_").replaceAll("[^a-zA-Z0-9_]", "");
+                locator = "By.xpath(\"//*[text()='" + el.text() + "']\")";
+            }
+
+
+            else if (el.hasAttr("placeholder")) {
+                keyName = tag + "_" + el.attr("placeholder").replace(" ", "_");
+                locator = "By.xpath(\"//*[@placeholder='" + el.attr("placeholder") + "']\")";
+            }
+
+            else if (el.hasAttr("aria-label")) {
+                keyName = tag + "_" + el.attr("aria-label").replace(" ", "_");
+                locator = "By.xpath(\"//*[@aria-label='" + el.attr("aria-label") + "']\")";
+            }
+
+            else {
+                keyName = tag + "_" + index;
+                locator = "By.cssSelector(\"" + tag + ":nth-of-type(" + index + ")\")";
+            }
+
+            locators.put(keyName.toLowerCase(), locator);
+            index++;
+        }
+
+        return locators;
+    }
+    
+   
+}

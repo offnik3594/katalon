@@ -1,0 +1,107 @@
+package com.amazone.test;
+
+import com.amazone.pages.HomePage;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.testng.Assert;
+import org.testng.annotations.*;
+
+public class HomePageTest {
+
+    WebDriver driver;
+    HomePage homePage;
+
+    @BeforeClass
+    public void setUp() {
+        driver = new ChromeDriver();
+        driver.manage().window().maximize();
+        driver.get("https://www.amazon.in/");
+        homePage = new HomePage(driver);
+    }
+
+    @Test(priority = 1)
+    public void testAmazonTitleText() {
+        String text = homePage.getText_title_Amazonin();
+        Assert.assertTrue(text.contains("Amazon.in"));
+    }
+
+    @Test(priority = 2)
+    public void testClickRootElement() {
+        homePage.click_root_1();
+    }
+
+    @Test(priority = 3)
+    public void testMetaElementPresence() {
+        Assert.assertNotNull(homePage.getText_meta_2());
+    }
+
+    @Test(priority = 4)
+    public void testSearchBoxTyping() {
+        homePage.type_fieldkeywords("Laptop");
+        Assert.assertTrue(homePage.getText_fieldkeywords().contains("Laptop"));
+    }
+
+    @Test(priority = 5)
+    public void testSearchBoxClick() {
+        homePage.click_fieldkeywords();
+    }
+
+    @Test(priority = 6)
+    public void testContinueShoppingButton1() {
+        homePage.click_button_Continue_shopping();
+    }
+
+    @Test(priority = 7)
+    public void testContinueShoppingSpanText() {
+        String txt = homePage.getText_span_Continue_shopping();
+        Assert.assertTrue(txt.contains("Continue"));
+    }
+
+    @Test(priority = 8)
+    public void testViewportElement() {
+        Assert.assertNotNull(homePage.getText_viewport());
+    }
+
+    @Test(priority = 9)
+    public void testClickDiv9() {
+        homePage.click_div_9();
+    }
+
+    @Test(priority = 10)
+    public void testPrivacyNotice() {
+        String txt = homePage.getText_a_Privacy_Notice();
+        Assert.assertTrue(txt.contains("Privacy"));
+    }
+
+    @Test(priority = 11)
+    public void testClickConditionsOfUse() {
+        homePage.click_a_Conditions_of_Use__Sale();
+    }
+
+    @Test(priority = 12)
+    public void testTypingOnAmzn() {
+        homePage.type_amzn("test123");
+        Assert.assertTrue(homePage.getText_amzn().contains("test123"));
+    }
+
+    @Test(priority = 13)
+    public void testTypingOnAmznr() {
+        homePage.type_amznr("xyz");
+        Assert.assertTrue(homePage.getText_amznr().contains("xyz"));
+    }
+
+    @Test(priority = 14)
+    public void testImg40IsPresent() {
+        Assert.assertNotNull(homePage.getText_img_40());
+    }
+
+    @Test(priority = 15)
+    public void testContinueShoppingRepeated() {
+        homePage.click_div_Continue_shopping_3();
+    }
+
+    @AfterClass
+    public void tearDown() {
+        driver.quit();
+    }
+}

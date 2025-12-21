@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="Workbench">
+	<item key="hasShownOverlayPopupBefore" value="true"/>
+	<section name="java.lang.Class">
+		<item key="replaceBarOpen" value="false"/>
+		<list key="findhistory">
+			<item value="FileW"/>
+			<item value="exam"/>
+			<item value="collectLocators"/>
+			<item value="locatorCool"/>
+			<item value="saveGeneratedClass"/>
+			<item value="sendMes"/>
+			<item value="scanPack"/>
+			<item value="scanPaca"/>
+			<item value="generated"/>
+			<item value="sendMessage"/>
+			<item value="buildClassContent()"/>
+			<item value="buildClassContent"/>
+			<item value="scanPackagesInProject()"/>
+			<item value="chooseProjectFolder("/>
+			<item value="Locatorcollector"/>
+		</list>
+	</section>
+</section>

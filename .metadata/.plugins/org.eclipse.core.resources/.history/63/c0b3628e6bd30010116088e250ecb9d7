@@ -1,0 +1,24 @@
+package utilities;
+
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+
+import io.github.bonigarcia.wdm.WebDriverManager;
+
+public class html {
+	public static void main(String[] args) {
+		WebDriverManager.chromedriver().setup();
+	    WebDriver driver = new ChromeDriver();
+	    try {
+	        driver.get("https://www.amazon.in/");
+	        // Optional: wait 3-5 seconds for SPA / dynamic content
+	        Thread.sleep(10000);
+	        driver.getPageSource();
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	        
+	    } f
+	}
+	}
+
+}

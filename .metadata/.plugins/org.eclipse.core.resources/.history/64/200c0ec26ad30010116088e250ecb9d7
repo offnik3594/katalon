@@ -1,0 +1,253 @@
+package utilities;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.chrome.ChromeDriver;
+
+/**
+ * LocatorCollector - uses Selenium to open the URL, waits shortly, and
+ * collects elements attributes and pageSource for AI to consume.
+ *
+ * NOTE: make sure chromedriver binary is on PATH or set the exact path
+ * using System.setProperty("webdriver.chrome.driver", "full/path/to/chromedriver");
+ */
+public class LocatorCollector {
+
+	 public static String getPageSource(String url) {
+	        WebDriverManager.chromedriver().setup();
+	        WebDriver driver = new ChromeDriver();
+	        try {
+	            driver.get(url);
+	            // Optional: wait 3-5 seconds for SPA / dynamic content
+	            Thread.sleep(4000);
+	            return driver.getPageSource();
+	        } catch (Exception e) {
+	            e.printStackTrace();
+	            return "";
+	        } finally {
+	            driver.quit();
+	        }
+	    }
+	
+    public static DocumentListener onTextChange(Runnable r) {
+        return new DocumentListener() {
+            public void insertUpdate(DocumentEvent e) { r.run(); }
+            public void removeUpdate(DocumentEvent e) { r.run(); }
+            public void changedUpdate(DocumentEvent e) { r.run(); }
+        };
+    }
+
+    /**
+     * Builds a compact snapshot string that includes:
+     *  - page title
+     *  - trimmed page source (optional)
+     *  - list of important elements with key attributes
+     *
+     * The returned String is safe to send to the AI as a context for POM generation.
+     */
+    public static String collectSnapshot(String url) throws Exception {
+        // If your chromedriver is not on PATH, set the exact path here:
+        // System.setProperty("webdriver.chrome.driver", "/path/to/chromedriver");
+        // If chromedriver is on PATH, this is not necessary.
+
+        // create driver
+        WebDriver driver = null;
+        try {
+            driver = new ChromeDriver();
+            driver.get(url);
+
+            // small wait to let JS render; for production use a proper wait strategy
+            Thread.sleep(1500);
+
+            String title = driver.getTitle();
+            String pageUrl = driver.getCurrentUrl();
+
+            // get page source (trim to avoid massive payload). we'll send first N chars.
+            String pageSource = driver.getPageSource();
+            int maxSrc = 80_000; // avoid sending enormous HTML
+            if (pageSource.length() > maxSrc) pageSource = pageSource.substring(0, maxSrc) + "\n<!--TRUNCATED-->";
+
+            // collect visible elements - we limit to avoid monster payloads
+            List<WebElement> elems = driver.findElements(By.xpath("//*"));
+            int maxElements = Math.min(elems.size(), 800); // cap
+            List<String> elementSummaries = new ArrayList<>(maxElements);
+
+            int index = 1;
+            for (WebElement el : elems) {
+                if (index > maxElements) break;
+
+                String tag = el.getTagName();
+                String id = safe(el.getAttribute("id"));
+                String name = safe(el.getAttribute("name"));
+                String cls = safe(el.getAttribute("class"));
+                String placeholder = safe(el.getAttribute("placeholder"));
+                String aria = safe(el.getAttribute("aria-label"));
+                String role = safe(el.getAttribute("role"));
+                String type = safe(el.getAttribute("type"));
+                String text = safe(el.getText());
+                boolean displayed = false;
+                try {
+                    displayed = el.isDisplayed();
+                } catch (Exception ignored) {}
+
+                // build a one-line summary for this element
+                String summary = String.format(
+                        "%d|tag=%s|id=%s|name=%s|class=%s|type=%s|placeholder=%s|aria=%s|role=%s|visible=%s|text=%s",
+                        index, tag, id, name, cls, type, placeholder, aria, role, displayed, trim(text, 120)
+                );
+                elementSummaries.add(summary);
+                index++;
+            }
+
+            // build snapshot string
+            StringBuilder sb = new StringBuilder();
+            sb.append("PAGE_TITLE: ").append(title).append("\n");
+            sb.append("PAGE_URL: ").append(pageUrl).append("\n\n");
+
+            sb.append("PAGE_SOURCE_START\n");
+            sb.append(pageSource).append("\n");
+            sb.append("PAGE_SOURCE_END\n\n");
+
+            sb.append("ELEMENTS_START\n");
+            for (String s : elementSummaries) sb.append(s).append("\n");
+            sb.append("ELEMENTS_END\n");
+
+            // Optionally add a small DOM metadata block
+            sb.append("\nMETA: element_count=").append(elems.size());
+            if (driver instanceof JavascriptExecutor) {
+                try {
+                    Object ready = ((JavascriptExecutor) driver).executeScript("return document.readyState");
+                    sb.append(", readyState=").append(ready);
+                } catch (Throwable ignored) {}
+            }
+
+            return sb.toString();
+        } finally {
+            if (driver != null) {
+                try { driver.quit(); } catch (Exception ignored) {}
+            }
+        }
+    }
+
+    private static String safe(String s) {
+        if (s == null) return "";
+        return s.replace("\n", " ").replace("\r", " ").trim();
+    }
+
+    private static String trim(String s, int max) {
+        if (s == null) return "";
+        if (s.length() <= max) return s;
+        return s.substring(0, max) + "...";
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//package utilities;
+//
+//import java.io.File;
+//import java.util.ArrayList;
+//import java.util.LinkedHashMap;
+//import java.util.List;
+//import java.util.Map;
+//
+//import javax.swing.event.DocumentEvent;
+//import javax.swing.event.DocumentListener;
+//
+//import org.jsoup.Jsoup;
+//import org.jsoup.nodes.Document;
+//import org.jsoup.nodes.Element;
+//import org.jsoup.select.Elements;
+//
+//public class LocatorCollector {
+//
+//	 public static DocumentListener onTextChange(Runnable r) {
+//	        return new DocumentListener() {
+//	            public void insertUpdate(DocumentEvent e) { r.run(); }
+//	            public void removeUpdate(DocumentEvent e) { r.run(); }
+//	            public void changedUpdate(DocumentEvent e) { r.run(); }
+//	        };
+//	    }
+//
+//    public static Map<String, String> collectLocators(String url) throws Exception {
+//
+//        Document doc = Jsoup.connect(url).get();
+//        Map<String, String> locators = new LinkedHashMap<>();
+//
+//        Elements all = doc.select("*");
+//
+//        int index = 1;
+//
+//        for (Element el : all) {
+//            String tag = el.tagName();
+//
+//            // Skip layout-only elements
+//            if (tag.equals("html") || tag.equals("head") || tag.equals("script") || tag.equals("style"))
+//                continue;
+//
+//            String keyName = "";
+//            String locator = "";
+//
+//           
+//            if (el.hasAttr("id") && !el.attr("id").isBlank()) {
+//                keyName = el.attr("id");
+//                locator = "By.id(\"" + el.attr("id") + "\")";
+//            }
+//
+//            else if (el.hasAttr("name") && !el.attr("name").isBlank()) {
+//                keyName = el.attr("name");
+//                locator = "By.name(\"" + el.attr("name") + "\")";
+//            }
+//
+//        
+//            else if (!el.text().isBlank() && el.text().length() < 25) {
+//                keyName = tag + "_" + el.text().replace(" ", "_").replaceAll("[^a-zA-Z0-9_]", "");
+//                locator = "By.xpath(\"//*[text()='" + el.text() + "']\")";
+//            }
+//
+//
+//            else if (el.hasAttr("placeholder")) {
+//                keyName = tag + "_" + el.attr("placeholder").replace(" ", "_");
+//                locator = "By.xpath(\"//*[@placeholder='" + el.attr("placeholder") + "']\")";
+//            }
+//
+//            else if (el.hasAttr("aria-label")) {
+//                keyName = tag + "_" + el.attr("aria-label").replace(" ", "_");
+//                locator = "By.xpath(\"//*[@aria-label='" + el.attr("aria-label") + "']\")";
+//            }
+//
+//            else {
+//                keyName = tag + "_" + index;
+//                locator = "By.cssSelector(\"" + tag + ":nth-of-type(" + index + ")\")";
+//            }
+//
+//            locators.put(keyName.toLowerCase(), locator);
+//            index++;
+//        }
+//
+//        return locators;
+//    }
+//    
+//   
+//}

@@ -1,0 +1,487 @@
+package utilities;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.io.File;
+import java.util.*;
+import java.util.List;
+
+public class POMBuilderUI {
+
+    private static final String WORKSPACE_PATH =
+            "C:/Users/admin/OneDrive/Desktop/Project_WorkSpace/";
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(POMBuilderUI::createAndShowGUI);
+    }
+
+    private static void createAndShowGUI() {
+
+        JFrame frame = new JFrame("Selenium POM Builder");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setSize(500, 320);
+        frame.setLocationRelativeTo(null);
+        frame.setResizable(false);
+
+        JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+
+        // UI components
+        JLabel projectLabel = new JLabel("Select Project:");
+        JComboBox<String> projectDropdown = new JComboBox<>();
+
+        JLabel packageLabel = new JLabel("Select Package:");
+        JComboBox<String> packageDropdown = new JComboBox<>();
+
+        JLabel urlLabel = new JLabel("Page URL:");
+        JTextField urlField = new JTextField();
+
+        JLabel classLabel = new JLabel("Class Name:");
+        JTextField classField = new JTextField();
+
+        JButton generateBtn = new JButton("Generate POM");
+
+        // Load projects into dropdown
+        loadProjects(projectDropdown);
+
+        // When project changes → load packages
+        projectDropdown.addActionListener(e -> {
+            String project = (String) projectDropdown.getSelectedItem();
+            if (project != null) {
+                loadPackages(project, packageDropdown);
+            }
+        });
+
+        // Layout setup
+        gbc.gridx = 0; gbc.gridy = 0;
+        panel.add(projectLabel, gbc);
+        gbc.gridx = 1;
+        panel.add(projectDropdown, gbc);
+
+        gbc.gridx = 0; gbc.gridy = 1;
+        panel.add(packageLabel, gbc);
+        gbc.gridx = 1;
+        panel.add(packageDropdown, gbc);
+
+        gbc.gridx = 0; gbc.gridy = 2;
+        panel.add(urlLabel, gbc);
+        gbc.gridx = 1;
+        panel.add(urlField, gbc);
+
+        gbc.gridx = 0; gbc.gridy = 3;
+        panel.add(classLabel, gbc);
+        gbc.gridx = 1;
+        panel.add(classField, gbc);
+
+        gbc.gridx = 0; gbc.gridy = 4; gbc.gridwidth = 2;
+        panel.add(generateBtn, gbc);
+
+        frame.getContentPane().add(panel);
+        frame.setVisible(true);
+
+        // Button action
+        generateBtn.addActionListener(ev -> {
+
+            String url = urlField.getText().trim();
+            String className = classField.getText().trim();
+            String project = (String) projectDropdown.getSelectedItem();
+            String selectedPackage = (String) packageDropdown.getSelectedItem();
+
+            if (url.isEmpty() || className.isEmpty() || selectedPackage == null || project == null) {
+                JOptionPane.showMessageDialog(frame, "Fill all fields!", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            // Build correct folder path for saving POM
+            String folderPath = WORKSPACE_PATH + project +
+                    "/src/test/java/" + selectedPackage.replace(".", "/");
+
+            new Thread(() -> {
+                try {
+                    SeleniumPOMBuilder.generatePOM(url, className, selectedPackage, folderPath);
+                    JOptionPane.showMessageDialog(frame, "POM generated!", "Success", JOptionPane.INFORMATION_MESSAGE);
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                    JOptionPane.showMessageDialog(frame, "Error:\n" + ex.getMessage(),
+                            "Error", JOptionPane.ERROR_MESSAGE);
+                }
+            }).start();
+        });
+    }
+
+    // Fetch project names
+    private static void loadProjects(JComboBox<String> dropdown) {
+        dropdown.removeAllItems();
+        File workspace = new File(WORKSPACE_PATH);
+
+        File[] projects = workspace.listFiles(File::isDirectory);
+        if (projects == null) return;
+
+        for (File f : projects) dropdown.addItem(f.getName());
+    }
+
+    // Fetch package names from src/test/java
+    private static void loadPackages(String project, JComboBox<String> dropdown) {
+        dropdown.removeAllItems();
+        String base = WORKSPACE_PATH + project + "/src/test/java/";
+
+        File root = new File(base);
+        if (!root.exists()) return;
+
+        List<String> packages = new ArrayList<>();
+        scanPackages(root, "", packages, base);
+
+        for (String pkg : packages) dropdown.addItem(pkg);
+    }
+
+    private static void scanPackages(File file, String currentPath, List<String> list, String basePath) {
+        if (!file.isDirectory()) return;
+
+        String relative = file.getAbsolutePath().replace(basePath, "")
+                .replace(File.separator, ".")
+                .replaceAll("^\\.+", "");
+
+        if (!relative.isEmpty()) list.add(relative);
+
+        for (File f : file.listFiles()) scanPackages(f, currentPath, list, basePath);
+    }
+}
+
+
+
+
+//package utilities;
+//
+//import javax.swing.*;
+//import java.awt.*;
+//import java.io.File;
+//import java.util.ArrayList;
+//import java.util.List;
+//
+//public class POMBuilderUI {
+//
+//    private static final String WORKSPACE_PATH = "C:/Users/admin/OneDrive/Desktop/Project_WorkSpace/";
+//
+//    public static void main(String[] args) {
+//        SwingUtilities.invokeLater(POMBuilderUI::createAndShowGUI);
+//    }
+//
+//    private static void createAndShowGUI() {
+//        JFrame frame = new JFrame("Selenium POM Builder");
+//        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+//        frame.setSize(550, 300);
+//        frame.setLocationRelativeTo(null);
+//        frame.setResizable(false);
+//
+//        JPanel panel = new JPanel(new GridBagLayout());
+//        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+//        GridBagConstraints gbc = new GridBagConstraints();
+//        gbc.insets = new Insets(5, 5, 5, 5);
+//        gbc.fill = GridBagConstraints.HORIZONTAL;
+//
+//        // URL
+//        JLabel urlLabel = new JLabel("Page URL:");
+//        JTextField urlField = new JTextField();
+//        gbc.gridx = 0; gbc.gridy = 0; panel.add(urlLabel, gbc);
+//        gbc.gridx = 1; gbc.gridy = 0; gbc.gridwidth = 2; panel.add(urlField, gbc);
+//
+//        // Class Name
+//        JLabel classLabel = new JLabel("Class Name:");
+//        JTextField classField = new JTextField();
+//        gbc.gridx = 0; gbc.gridy = 1; gbc.gridwidth = 1; panel.add(classLabel, gbc);
+//        gbc.gridx = 1; gbc.gridy = 1; gbc.gridwidth = 2; panel.add(classField, gbc);
+//
+//        // Project Dropdown
+//        JLabel projectLabel = new JLabel("Project:");
+//        JComboBox<String> projectDropdown = new JComboBox<>();
+//        List<String> projects = getProjects();
+//        for (String p : projects) projectDropdown.addItem(p);
+//        gbc.gridx = 0; gbc.gridy = 2; gbc.gridwidth = 1; panel.add(projectLabel, gbc);
+//        gbc.gridx = 1; gbc.gridy = 2; gbc.gridwidth = 2; panel.add(projectDropdown, gbc);
+//
+//        // Package Dropdown
+//        JLabel packageLabel = new JLabel("Package:");
+//        JComboBox<String> packageDropdown = new JComboBox<>();
+//        packageDropdown.setEditable(true);
+//        gbc.gridx = 0; gbc.gridy = 3; gbc.gridwidth = 1; panel.add(packageLabel, gbc);
+//        gbc.gridx = 1; gbc.gridy = 3; gbc.gridwidth = 2; panel.add(packageDropdown, gbc);
+//
+//        // Folder path
+//        JLabel folderLabel = new JLabel("Save Folder:");
+//        JTextField folderField = new JTextField();
+//        folderField.setEditable(false);
+//        gbc.gridx = 0; gbc.gridy = 4; gbc.gridwidth = 1; panel.add(folderLabel, gbc);
+//        gbc.gridx = 1; gbc.gridy = 4; gbc.gridwidth = 2; panel.add(folderField, gbc);
+//
+//        // Update package dropdown and folder path when project changes
+//        projectDropdown.addActionListener(e -> {
+//            String selectedProject = (String) projectDropdown.getSelectedItem();
+//            if (selectedProject != null) {
+//                String projectPath = WORKSPACE_PATH + selectedProject + "/";
+//                folderField.setText(projectPath + "src/test/java/"); // default save folder
+//                List<String> packages = getPackages(new File(projectPath + "src/test/java/"));
+//                packageDropdown.removeAllItems();
+//                for (String pkg : packages) packageDropdown.addItem(pkg);
+//                if (packages.isEmpty()) packageDropdown.addItem("pages"); // default
+//            }
+//        });
+//
+//        // Trigger initial population
+//        if (!projects.isEmpty()) projectDropdown.setSelectedIndex(0);
+//
+//        // Generate Button
+//        JButton generateBtn = new JButton("Generate POM");
+//        gbc.gridx = 0; gbc.gridy = 5; gbc.gridwidth = 3; panel.add(generateBtn, gbc);
+//
+//        generateBtn.addActionListener(e -> {
+//            String url = urlField.getText().trim();
+//            String className = classField.getText().trim();
+//            String packageName = packageDropdown.getSelectedItem().toString().trim();
+//            String folderPath = folderField.getText().trim();
+//
+//            if (url.isEmpty() || className.isEmpty() || packageName.isEmpty() || folderPath.isEmpty()) {
+//                JOptionPane.showMessageDialog(frame, "Please fill all fields.", "Error", JOptionPane.ERROR_MESSAGE);
+//                return;
+//            }
+//
+//            new Thread(() -> {
+//                try {
+//                    SeleniumPOMBuilder.generatePOM(url, className, packageName, folderPath);
+//                    JOptionPane.showMessageDialog(frame, "POM class generated successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
+//                } catch (Exception ex) {
+//                    ex.printStackTrace();
+//                    JOptionPane.showMessageDialog(frame, "Error generating POM:\n" + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+//                }
+//            }).start();
+//        });
+//
+//        frame.add(panel);
+//        frame.setVisible(true);
+//    }
+//
+//    // ----------------- Helpers -----------------
+//
+//    private static List<String> getProjects() {
+//        List<String> projectList = new ArrayList<>();
+//        File workspace = new File(WORKSPACE_PATH);
+//        if (workspace.exists() && workspace.isDirectory()) {
+//            for (File f : workspace.listFiles()) {
+//                if (f.isDirectory()) projectList.add(f.getName());
+//            }
+//        }
+//        return projectList;
+//    }
+//
+//    private static List<String> getPackages(File srcFolder) {
+//        List<String> packages = new ArrayList<>();
+//        if (!srcFolder.exists()) return packages;
+//
+//        File[] dirs = srcFolder.listFiles(File::isDirectory);
+//        if (dirs != null) {
+//            for (File d : dirs) {
+//                packages.add(d.getName()); // simple package names; for nested packages, could traverse recursively
+//            }
+//        }
+//        return packages;
+//    }
+//}
+//
+//
+//
+//
+////package utilities;
+////
+////import javax.swing.*;
+////import java.awt.*;
+////import java.awt.event.ActionEvent;
+////import java.io.File;
+////
+////public class POMBuilderUI {
+////
+////    public static void main(String[] args) {
+////        SwingUtilities.invokeLater(POMBuilderUI::createAndShowGUI);
+////    }
+////
+////    private static void createAndShowGUI() {
+////        // Frame
+////        JFrame frame = new JFrame("Selenium POM Builder");
+////        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+////        frame.setSize(450, 300);
+////        frame.setLocationRelativeTo(null);
+////        frame.setResizable(false);
+////
+////        // Panel
+////        JPanel panel = new JPanel();
+////        panel.setLayout(new GridBagLayout());
+////        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+////        GridBagConstraints gbc = new GridBagConstraints();
+////        gbc.insets = new Insets(5, 5, 5, 5);
+////        gbc.fill = GridBagConstraints.HORIZONTAL;
+////
+////        // URL
+////        JLabel urlLabel = new JLabel("Page URL:");
+////        JTextField urlField = new JTextField();
+////        gbc.gridx = 0; gbc.gridy = 0; panel.add(urlLabel, gbc);
+////        gbc.gridx = 1; gbc.gridy = 0; gbc.gridwidth = 2; panel.add(urlField, gbc);
+////
+////        // Class Name
+////        JLabel classLabel = new JLabel("Class Name:");
+////        JTextField classField = new JTextField();
+////        gbc.gridx = 0; gbc.gridy = 1; gbc.gridwidth = 1; panel.add(classLabel, gbc);
+////        gbc.gridx = 1; gbc.gridy = 1; gbc.gridwidth = 2; panel.add(classField, gbc);
+////
+////        // Package dropdown
+////        JLabel packageLabel = new JLabel("Package:");
+////        String[] packages = {"pages", "com.amazone.pages", "com.example.pages"};
+////        JComboBox<String> packageDropdown = new JComboBox<>(packages);
+////        packageDropdown.setEditable(true); // allow custom package
+////        gbc.gridx = 0; gbc.gridy = 2; gbc.gridwidth = 1; panel.add(packageLabel, gbc);
+////        gbc.gridx = 1; gbc.gridy = 2; gbc.gridwidth = 2; panel.add(packageDropdown, gbc);
+////
+////        // Folder chooser
+////        JLabel folderLabel = new JLabel("Save Folder:");
+////        JTextField folderField = new JTextField();
+////        JButton browseBtn = new JButton("Browse...");
+////        gbc.gridx = 0; gbc.gridy = 3; gbc.gridwidth = 1; panel.add(folderLabel, gbc);
+////        gbc.gridx = 1; gbc.gridy = 3; panel.add(folderField, gbc);
+////        gbc.gridx = 2; gbc.gridy = 3; panel.add(browseBtn, gbc);
+////
+////        browseBtn.addActionListener(e -> {
+////            JFileChooser chooser = new JFileChooser();
+////            chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+////            int option = chooser.showOpenDialog(frame);
+////            if (option == JFileChooser.APPROVE_OPTION) {
+////                File selectedFolder = chooser.getSelectedFile();
+////                folderField.setText(selectedFolder.getAbsolutePath());
+////            }
+////        });
+////
+////        // Generate button
+////        JButton generateBtn = new JButton("Generate POM");
+////        gbc.gridx = 0; gbc.gridy = 4; gbc.gridwidth = 3; panel.add(generateBtn, gbc);
+////
+////        frame.add(panel);
+////        frame.setVisible(true);
+////
+////        // Button action
+////        generateBtn.addActionListener(e -> {
+////            String url = urlField.getText().trim();
+////            String className = classField.getText().trim();
+////            String packageName = packageDropdown.getSelectedItem().toString().trim();
+////            String folderPath = folderField.getText().trim();
+////
+////            if (url.isEmpty() || className.isEmpty() || packageName.isEmpty() || folderPath.isEmpty()) {
+////                JOptionPane.showMessageDialog(frame, "Please fill all fields.", "Error", JOptionPane.ERROR_MESSAGE);
+////                return;
+////            }
+////
+////            new Thread(() -> {
+////                try {
+////                    SeleniumPOMBuilder.generatePOM(url, className, packageName, folderPath);
+////                    JOptionPane.showMessageDialog(frame, "POM class generated successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
+////                } catch (Exception ex) {
+////                    ex.printStackTrace();
+////                    JOptionPane.showMessageDialog(frame, "Error generating POM:\n" + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+////                }
+////            }).start();
+////        });
+////    }
+////}
+////
+////
+////
+////
+////
+////
+////
+////
+////
+//
+//
+////package utilities;
+////
+////import javax.swing.*;
+////import java.awt.*;
+////import java.awt.event.ActionEvent;
+////import java.awt.event.ActionListener;
+////
+////public class POMBuilderUI {
+////
+////    public static void main(String[] args) {
+////        SwingUtilities.invokeLater(POMBuilderUI::createAndShowGUI);
+////    }
+////
+////    private static void createAndShowGUI() {
+////        // Frame
+////        JFrame frame = new JFrame("Selenium POM Builder");
+////        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+////        frame.setSize(400, 250);
+////        frame.setLocationRelativeTo(null); // center
+////        frame.setResizable(false);
+////
+////        // Panel
+////        JPanel panel = new JPanel();
+////        panel.setLayout(new GridLayout(5, 2, 10, 10));
+////        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+////
+////        // Labels and text fields
+////        JLabel urlLabel = new JLabel("Page URL:");
+////        JTextField urlField = new JTextField();
+////
+////        JLabel classLabel = new JLabel("Class Name:");
+////        JTextField classField = new JTextField();
+////
+////        JLabel packageLabel = new JLabel("Package Name:");
+////        JTextField packageField = new JTextField("pages");
+////
+////        JLabel folderLabel = new JLabel("Save Folder Path:");
+////        JTextField folderField = new JTextField("C:/Users/admin/OneDrive/Desktop/Project_WorkSpace/Amazon/src/test/java/com/amazone/pages");
+////
+////        JButton generateBtn = new JButton("Generate POM");
+////
+////        panel.add(urlLabel);
+////        panel.add(urlField);
+////        panel.add(classLabel);
+////        panel.add(classField);
+////        panel.add(packageLabel);
+////        panel.add(packageField);
+////        panel.add(folderLabel);
+////        panel.add(folderField);
+////        panel.add(new JLabel()); // empty
+////        panel.add(generateBtn);
+////
+////        frame.getContentPane().add(panel);
+////        frame.setVisible(true);
+////
+////        // Button action
+////        generateBtn.addActionListener(new ActionListener() {
+////            @Override
+////            public void actionPerformed(ActionEvent e) {
+////                String url = urlField.getText().trim();
+////                String className = classField.getText().trim();
+////                String packageName = packageField.getText().trim();
+////                String folderPath = folderField.getText().trim();
+////
+////                if (url.isEmpty() || className.isEmpty() || packageName.isEmpty() || folderPath.isEmpty()) {
+////                    JOptionPane.showMessageDialog(frame, "Please fill all fields.", "Error", JOptionPane.ERROR_MESSAGE);
+////                    return;
+////                }
+////
+////                // Run POM generation in a separate thread
+////                new Thread(() -> {
+////                    try {
+////                        SeleniumPOMBuilder.generatePOM(url, className, packageName, folderPath);
+////                        JOptionPane.showMessageDialog(frame, "POM class generated successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
+////                    } catch (Exception ex) {
+////                        ex.printStackTrace();
+////                        JOptionPane.showMessageDialog(frame, "Error generating POM:\n" + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+////                    }
+////                }).start();
+////            }
+////        });
+////    }
+////}

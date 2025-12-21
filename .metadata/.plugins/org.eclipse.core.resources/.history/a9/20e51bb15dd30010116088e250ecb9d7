@@ -1,0 +1,224 @@
+package utilities;
+
+import java.util.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.jsoup.select.Elements;
+
+public class LocatorCollector {
+
+    // Returns a DocumentListener for UI text fields
+    public static DocumentListener onTextChange(Runnable r) {
+        return new DocumentListener() {
+            public void insertUpdate(DocumentEvent e) { r.run(); }
+            public void removeUpdate(DocumentEvent e) { r.run(); }
+            public void changedUpdate(DocumentEvent e) { r.run(); }
+        };
+    }
+
+    // Main method to collect locators and generate valid Java POM variable names + methods
+    public static Map<String, String> collectLocators(String url) throws Exception {
+
+        Document doc = Jsoup.connect(url).get();
+        Map<String, String> locators = new LinkedHashMap<>();
+        Set<String> usedNames = new HashSet<>();
+
+        Elements allElements = doc.select("*");
+        int index = 1;
+
+        for (Element el : allElements) {
+            String tag = el.tagName();
+
+            // Skip non-interactive/layout elements
+            if (tag.equals("html") || tag.equals("head") || tag.equals("script") || tag.equals("style"))
+                continue;
+
+            String baseName = "";
+            String locator = "";
+
+            // Priority 1: ID
+            if (el.hasAttr("id") && !el.attr("id").isBlank()) {
+                baseName = el.attr("id");
+                locator = "id(\"" + el.attr("id") + "\")";
+            }
+            // Priority 2: Name
+            else if (el.hasAttr("name") && !el.attr("name").isBlank()) {
+                baseName = el.attr("name");
+                locator = "name(\"" + el.attr("name") + "\")";
+            }
+            // Priority 3: Short text
+            else if (!el.text().isBlank() && el.text().length() < 25) {
+                baseName = tag + "_" + sanitizeName(el.text());
+                locator = "xpath(\"//*[text()='" + el.text() + "']\")";
+            }
+            // Priority 4: Placeholder
+            else if (el.hasAttr("placeholder")) {
+                baseName = tag + "_" + sanitizeName(el.attr("placeholder"));
+                locator = "xpath(\"//*[@placeholder='" + el.attr("placeholder") + "']\")";
+            }
+            // Priority 5: Aria-label
+            else if (el.hasAttr("aria-label")) {
+                baseName = tag + "_" + sanitizeName(el.attr("aria-label"));
+                locator = "xpath(\"//*[@aria-label='" + el.attr("aria-label") + "']\")";
+            }
+            // Fallback: CSS nth-of-type
+            else {
+                baseName = tag + "_" + index;
+                locator = "By.cssSelector(\"" + tag + ":nth-of-type(" + index + ")\")";
+            }
+
+            // Make name lowercase and valid Java identifier
+            baseName = makeValidJavaName(baseName);
+
+            // Handle duplicates
+            String uniqueName = baseName;
+            int count = 1;
+            while (usedNames.contains(uniqueName)) {
+                uniqueName = baseName + "_" + count;
+                count++;
+            }
+            usedNames.add(uniqueName);
+
+            // Store locator
+            locators.put(uniqueName, locator);
+
+            index++;
+        }
+
+        return locators;
+    }
+
+    // Sanitize string for variable names
+    private static String sanitizeName(String name) {
+        return name.trim().replaceAll("\\s+", "_").replaceAll("[^a-zA-Z0-9_]", "");
+    }
+
+    // Ensure name starts with a letter and contains only valid characters
+    private static String makeValidJavaName(String name) {
+        name = sanitizeName(name);
+        if (name.isEmpty())
+            name = "element";
+        if (!Character.isJavaIdentifierStart(name.charAt(0)))
+            name = "e_" + name;
+        return name;
+    }
+
+    // Generate POM method code for each element
+    public static List<String> generateMethods(Map<String, String> locators) {
+        List<String> methods = new ArrayList<>();
+
+        for (Map.Entry<String, String> entry : locators.entrySet()) {
+            String name = entry.getKey();
+            methods.add(
+                    "public void click_" + name + "() { " + name + ".click(); }"
+            );
+            methods.add(
+                    "public void type_" + name + "(String text) { " + name + ".sendKeys(text); }"
+            );
+            methods.add(
+                    "public String getText_" + name + "() { return " + name + ".getText(); }"
+            );
+        }
+
+        return methods;
+    }
+}
+
+
+
+
+
+
+
+
+//package utilities;
+//
+//import java.io.File;
+//import java.util.ArrayList;
+//import java.util.LinkedHashMap;
+//import java.util.List;
+//import java.util.Map;
+//
+//import javax.swing.event.DocumentEvent;
+//import javax.swing.event.DocumentListener;
+//
+//import org.jsoup.Jsoup;
+//import org.jsoup.nodes.Document;
+//import org.jsoup.nodes.Element;
+//import org.jsoup.select.Elements;
+//
+//public class LocatorCollector {
+//
+//	 public static DocumentListener onTextChange(Runnable r) {
+//	        return new DocumentListener() {
+//	            public void insertUpdate(DocumentEvent e) { r.run(); }
+//	            public void removeUpdate(DocumentEvent e) { r.run(); }
+//	            public void changedUpdate(DocumentEvent e) { r.run(); }
+//	        };
+//	    }
+//
+//    public static Map<String, String> collectLocators(String url) throws Exception {
+//
+//        Document doc = Jsoup.connect(url).get();
+//        Map<String, String> locators = new LinkedHashMap<>();
+//
+//        Elements all = doc.select("*");
+//
+//        int index = 1;
+//
+//        for (Element el : all) {
+//            String tag = el.tagName();
+//
+//            // Skip layout-only elements
+//            if (tag.equals("html") || tag.equals("head") || tag.equals("script") || tag.equals("style"))
+//                continue;
+//
+//            String keyName = "";
+//            String locator = "";
+//
+//           
+//            if (el.hasAttr("id") && !el.attr("id").isBlank()) {
+//                keyName = el.attr("id");
+//                locator = "By.id(\"" + el.attr("id") + "\")";
+//            }
+//
+//            else if (el.hasAttr("name") && !el.attr("name").isBlank()) {
+//                keyName = el.attr("name");
+//                locator = "By.name(\"" + el.attr("name") + "\")";
+//            }
+//
+//        
+//            else if (!el.text().isBlank() && el.text().length() < 25) {
+//                keyName = tag + "_" + el.text().replace(" ", "_").replaceAll("[^a-zA-Z0-9_]", "");
+//                locator = "By.xpath(\"//*[text()='" + el.text() + "']\")";
+//            }
+//
+//
+//            else if (el.hasAttr("placeholder")) {
+//                keyName = tag + "_" + el.attr("placeholder").replace(" ", "_");
+//                locator = "By.xpath(\"//*[@placeholder='" + el.attr("placeholder") + "']\")";
+//            }
+//
+//            else if (el.hasAttr("aria-label")) {
+//                keyName = tag + "_" + el.attr("aria-label").replace(" ", "_");
+//                locator = "By.xpath(\"//*[@aria-label='" + el.attr("aria-label") + "']\")";
+//            }
+//
+//            else {
+//                keyName = tag + "_" + index;
+//                locator = "By.cssSelector(\"" + tag + ":nth-of-type(" + index + ")\")";
+//            }
+//
+//            locators.put(keyName.toLowerCase(), locator);
+//            index++;
+//        }
+//
+//        return locators;
+//    }
+//    
+//   
+//}

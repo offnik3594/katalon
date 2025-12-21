@@ -1,0 +1,61 @@
+package ollamaservice;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.HashMap;
+import java.util.Map;
+
+public class OllamaServiceApi {
+    private static final String API_URL = "http://localhost:11434/api/generate";
+
+    // Accepts model + prompt
+    public String sendPrompt(String model, String prompt) throws IOException {
+        URL url = new URL(API_URL);
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setRequestMethod("POST");
+        conn.setRequestProperty("Content-Type", "application/json");
+        conn.setDoOutput(true);
+
+        String jsonInput = String.format("""
+            {
+              "model": "%s",
+              "prompt": "%s",
+              "stream": false
+            }
+            """, model, prompt);
+
+        try (OutputStream os = conn.getOutputStream()) {
+            byte[] input = jsonInput.getBytes("utf-8");
+            os.write(input, 0, input.length);
+        }
+
+        if (conn.getResponseCode() != 200) {
+            throw new IOException("Ollama returned error: " + conn.getResponseCode());
+        }
+
+        try (BufferedReader in = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
+            StringBuilder fullResponse = new StringBuilder();
+            String line;
+            while ((line = in.readLine()) != null) {
+                fullResponse.append(line);
+            }
+            return extractResponse(fullResponse.toString());
+        }
+    }
+
+    private String extractResponse(String json) {
+        int start = json.indexOf("\"response\":\"") + 11;
+        int end = json.indexOf("\",\"done\"");
+        if (start >= 0 && end > start) {
+            return json.substring(start, end).replace("\\n", "\n");
+        }
+        return "[Error parsing response]";
+    }
+    
+    
+}
+

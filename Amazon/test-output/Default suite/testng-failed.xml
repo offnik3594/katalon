@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Failed suite [Default suite]" guice-stage="DEVELOPMENT">
+  <test thread-count="5" name="Default test(failed)">
+    <classes>
+      <class name="com.amazone.test.HomePageTests">
+        <methods>
+          <include name="testClickPlayAndWin"/>
+          <include name="testClickPreviousSlide"/>
+          <include name="testSearchProduct"/>
+          <include name="testSelectLanguage"/>
+          <include name="testClickSeeMoreFrom"/>
+          <include name="testClickReturnsOrders"/>
+          <include name="tearDown"/>
+          <include name="testClickOpenAllCategoriesMenu"/>
+          <include name="testClickBackToTop"/>
+          <include name="testClickItemsInCart"/>
+          <include name="testClickDeliveringToMumbai"/>
+          <include name="testClickAboutAmazon"/>
+          <include name="testClickAmazonLogo"/>
+          <include name="testClickNextSlide"/>
+          <include name="setUp"/>
+        </methods>
+      </class> <!-- com.amazone.test.HomePageTests -->
+    </classes>
+  </test> <!-- Default test(failed) -->
+</suite> <!-- Failed suite [Default suite] -->
